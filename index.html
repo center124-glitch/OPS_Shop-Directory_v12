@@ -2,8 +2,20 @@
 <!--
   SBK Directory · ทำเนียบร้านค้า Seacon Bangkae — OPS_Shop_Directory_Dashboard
   ไฟล์เดียว (HTML+CSS+JS) ข้อมูลต้นฉบับ 410 ร้าน (DEFAULT_SHOPS) แก้ไขแล้วเก็บใน localStorage 'sbk_dir_v3'
-  ไม่มี backend · โหมดคีออสก์: ต้องแตะหน้าโลโก้เพื่อเข้า + ไม่ใช้งาน 90 วิ ล็อกกลับหน้าโลโก้
+  backend: Google Sheets ผ่าน Code_SBK_Directory_v35.gs (URL ฝังในแอป) · โหมดคีออสก์: ต้องแตะหน้าโลโก้เพื่อเข้า + ไม่ใช้งาน 90 วิ ล็อกกลับหน้าโลโก้
 
+  v35 (2026-12-02) — คู่กับ Code_SBK_Directory_v35.gs
+   · ฝัง URL Web App ของ SBK ในแอป (SHEETS_API_URL_DEFAULT) → ทุกเครื่องเชื่อม Google Sheets อัตโนมัติ
+   · ดึงข้อมูลครบทุกชั้น: Code.gs v35 อ่านทุกแท็บ (ชั้น_B, ชั้น_1 … ชั้น_6) — v34 อ่านแค่แท็บ ชั้น_B (84 ร้าน)
+     แอปไม่รับข้อมูลจาก Code.gs รุ่นเก่า (กันรายการเหลือชั้นเดียว) และแจ้งให้ Deploy New version
+   · เอาระบบ PIN ออกทั้งหมด (ตามที่ขอ) — แก้ไข/ลบได้ทันที · ประวัติยังอยู่แท็บ AuditLog
+   · หน้าเชื่อม Sheets แสดงแท็บที่ดึงมา + จำนวนร้านแยกตามชั้น
+  v34 (2026-12-02) — เชื่อม Google Sheets เป็นข้อมูลกลาง (คู่กับ Code_SBK_Directory_v34.gs)
+   · ทุกเครื่องเห็นข้อมูลร้านค้าชุดเดียวกัน: ดึงจาก Sheets ตอนเปิด + ทุก 45 วิ + ตอนกลับมาที่แอป (ส่ง stamp → ไม่เปลี่ยน = ไม่โหลดซ้ำ)
+   · แก้ไข/เพิ่ม/ลบ/ผูกตำแหน่งแผนผัง/นำเข้า JSON → เขียนลง Sheets ก่อน สำเร็จแล้วจึงเปลี่ยนในเครื่อง
+   · แก้ตรงในชีตได้ แอปเห็นภายใน ~1 นาที · ออฟไลน์ = ดูข้อมูลล่าสุดในเครื่องได้ แต่แก้ไขไม่ได้
+   · ตั้งค่า: เมนู ⋯ → "เชื่อม Google Sheets" หรือเปิดลิงก์ …#api=<URL> · หรือฝัง URL ใน SHEETS_API_URL_DEFAULT
+   · ป้ายสถานะใต้ชื่อแอป: ● Sheets HH:mm / กำลังซิงค์ / ออฟไลน์ (แตะเพื่อดูรายละเอียด)
   v33 (2026-11-28) — ตรวจทานทั้งระบบ
    · ค้นหาแม่นขึ้น: แยกคำสลับลำดับได้ ("queen dairy"), ไม่สนเว้นวรรค/ขีด ("dairyqueen", "kbank", "ดอง กิ"),
      พิมพ์ "ชั้น 3 ไอที" / "3F xiaomi" = กรองชั้นในช่องค้นหา, ร้านที่ชื่อตรงที่สุดขึ้นก่อน, ไฮไลต์ทุกคำ
@@ -1281,6 +1293,27 @@ mark.hl{background:#FDE047;color:#12131A;border-radius:3px;padding:0 1px}
 .cf-box .btn-ok{background:linear-gradient(135deg,#6D5DF4,#0EA5C4);color:#fff}
 .cf-box.danger .btn-ok{background:linear-gradient(135deg,#F0407A,#EF4444)}
 
+/* ── v34: Google Sheets sync ── */
+.sync-chip{display:none;align-items:center;gap:.3rem;margin-top:.1rem;padding:.08rem .45rem .08rem .35rem;border-radius:99px;font-size:.62rem!important;font-weight:700!important;
+  background:color-mix(in srgb,var(--t3) 10%,transparent);color:var(--t2)!important;border:1px solid var(--border);cursor:pointer;width:max-content;max-width:100%;white-space:nowrap}
+.sync-chip.on{display:inline-flex}
+.sync-chip i.dot{width:7px;height:7px;border-radius:50%;background:#94A3B8;flex-shrink:0}
+.sync-chip[data-s="ok"] i.dot{background:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+.sync-chip[data-s="sync"] i.dot,.sync-chip[data-s="saving"] i.dot{background:#0EA5C4;animation:syncPulse 1s ease-in-out infinite}
+.sync-chip[data-s="err"] i.dot{background:#F59E0B}
+.sync-chip[data-s="err"]{color:#B45309!important;background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.35)}
+@keyframes syncPulse{50%{opacity:.35}}
+.brand-txt{display:flex;flex-direction:column;min-width:0}
+.cl-wrap{display:flex;flex-direction:column;gap:.75rem;padding:.2rem 0 .4rem}
+.cl-status{border:1px solid var(--border);border-radius:14px;padding:.7rem .8rem;font-size:.8rem;line-height:1.55;color:var(--t2);background:var(--surface2,transparent)}
+.cl-status b{color:var(--t1)}
+.cl-status .ok{color:#059669;font-weight:700}.cl-status .err{color:#DC2626;font-weight:700}.cl-status .warn{color:#B45309;font-weight:700}
+.cl-row{display:flex;flex-wrap:wrap;gap:.5rem}
+.cl-row .btn{flex:1 1 150px;min-width:0;justify-content:center}
+.cl-help{font-size:.74rem;color:var(--t3);line-height:1.55}
+.cl-help ol{margin:.2rem 0 0 1.1rem}
+.cl-url{font-family:var(--mono);font-size:13px!important}
+
 /* ── ปุ่มกลับขึ้นบน ── */
 .to-top{position:fixed;left:max(1.1rem,env(safe-area-inset-left));bottom:calc(1.5rem + env(safe-area-inset-bottom));z-index:149;
   width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
@@ -1489,7 +1522,7 @@ mark.hl{background:#FDE047;color:#12131A;border-radius:3px;padding:0 1px}
 <div class="topbar">
   <div class="brand">
     <div class="brand-mark"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMkIxRjg2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iIzVCNEJFQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBFQTVDNCIvPjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0ibzEiIGN4PSIuMTUiIGN5PSIuMTgiIHI9Ii41NSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjA0MDdBIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0YwNDA3QSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJvMiIgY3g9Ii45MiIgY3k9Ii45MiIgcj0iLjYiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE4QjU4NCIgc3RvcC1vcGFjaXR5PSIuNjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxOEI1ODQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGluIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTRFN0ZGIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJkb29yIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNkQ1REY0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEVBNUM0Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnbCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIuMjUiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCNiZykiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTYiIGZpbGw9InVybCgjbzEpIi8+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI28yKSIvPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCNnbCkiLz4KPGVsbGlwc2UgY3g9IjI1NiIgY3k9IjQxMCIgcng9Ijc0IiByeT0iMTQiIGZpbGw9IiMwQjA5MjAiIG9wYWNpdHk9Ii4zNSIvPgo8cGF0aCBkPSJNMjU2IDQwNCBDMjMwIDM2NCAxMjAgMjkwIDEyMCAyMDAgQTEzNiAxMzYgMCAxIDEgMzkyIDIwMCBDMzkyIDI5MCAyODIgMzY0IDI1NiA0MDQgWiIgZmlsbD0idXJsKCNwaW4pIi8+CjxyZWN0IHg9IjE4MiIgeT0iMTQwIiB3aWR0aD0iMTQ4IiBoZWlnaHQ9IjEzMiIgcng9IjIwIiBmaWxsPSJ1cmwoI2Rvb3IpIi8+CjxyZWN0IHg9IjE5NSIgeT0iMTUzIiB3aWR0aD0iNTciIGhlaWdodD0iMTA2IiByeD0iNyIgZmlsbD0iI2ZmZiIvPgo8cmVjdCB4PSIyNjAiIHk9IjE1MyIgd2lkdGg9IjU3IiBoZWlnaHQ9IjEwNiIgcng9IjciIGZpbGw9IiNmZmYiLz4KPHBhdGggZD0iTTI1NiA4OCBMMjgyIDExOCBMMjMwIDExOCBaIiBmaWxsPSIjRjVBNTI0Ii8+CjxyZWN0IHg9IjE0MSIgeT0iNDM2IiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjM2IiByeD0iMTgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii45NSIvPgo8Zz4KPGNpcmNsZSBjeD0iMTY2IiBjeT0iNDU0IiByPSIxMCIgZmlsbD0iIzZENURGNCIvPjxjaXJjbGUgY3g9IjE5NiIgY3k9IjQ1NCIgcj0iMTAiIGZpbGw9IiNGMDQwN0EiLz48Y2lyY2xlIGN4PSIyMjYiIGN5PSI0NTQiIHI9IjEwIiBmaWxsPSIjRjVBNTI0Ii8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjQ1NCIgcj0iMTAiIGZpbGw9IiMxOEI1ODQiLz48Y2lyY2xlIGN4PSIyODYiIGN5PSI0NTQiIHI9IjEwIiBmaWxsPSIjMEVBNUM0Ii8+PGNpcmNsZSBjeD0iMzE2IiBjeT0iNDU0IiByPSIxMCIgZmlsbD0iIzhCNUNGNiIvPjxjaXJjbGUgY3g9IjM0NiIgY3k9IjQ1NCIgcj0iMTAiIGZpbGw9IiNFRjZGQTUiLz4KPC9nPgo8L3N2Zz4=" alt="SBK Directory" width="46" height="46"></div>
-    <div class="brand-txt"><b>SBK <span class="grad-txt">Directory</span></b><span id="totalCountLbl">— รายชื่อร้านค้า</span></div>
+    <div class="brand-txt"><b>SBK <span class="grad-txt">Directory</span></b><span id="totalCountLbl">— รายชื่อร้านค้า</span><button type="button" class="sync-chip" id="syncChip" onclick="openCloud()" title="สถานะการเชื่อม Google Sheets"><i class="dot"></i><span id="syncTxt">Sheets</span></button></div>
   </div>
   <div class="top-search">
     <i class="fas fa-magnifying-glass ico"></i>
@@ -1506,6 +1539,7 @@ mark.hl{background:#FDE047;color:#12131A;border-radius:3px;padding:0 1px}
     <div class="exp-wrap">
       <button class="ic-btn" onclick="toggleExpMenu(event)" aria-label="นำเข้า/ส่งออกข้อมูล"><i class="fas fa-arrow-up-from-bracket"></i></button>
       <div class="exp-menu" id="expMenu">
+        <button class="exp-item" onclick="openCloud()"><i class="fas fa-cloud"></i> เชื่อม Google Sheets</button>
         <button class="exp-item" onclick="runAudit()"><i class="fas fa-clipboard-check"></i> ตรวจสอบคุณภาพข้อมูล</button>
         <button class="exp-item" onclick="openShareQR()"><i class="fas fa-qrcode"></i> แชร์รายการนี้ (QR)</button>
         <button class="exp-item" onclick="exportExcel()"><i class="fas fa-file-excel"></i> ส่งออก Excel (ตามที่กรอง)</button>
@@ -1627,6 +1661,39 @@ mark.hl{background:#FDE047;color:#12131A;border-radius:3px;padding:0 1px}
     <div class="qr-box" id="qrCodeBox"></div>
     <div class="qr-url" id="qrUrlText"></div>
     <button class="btn btn-primary" onclick="copyShareUrl()"><i class="fas fa-copy"></i> คัดลอกลิงก์</button>
+  </div>
+</div>
+
+<!-- ══════════ GOOGLE SHEETS (v34) ══════════ -->
+<div class="drawer-bg" id="cloudBg" onclick="closeCloud()"></div>
+<div class="drawer" id="cloudModal" role="dialog" aria-modal="true" aria-labelledby="cloudTitle">
+  <div class="drawer-handle"></div>
+  <div class="drawer-head">
+    <div class="di" style="background:linear-gradient(150deg,#10B981,#0EA5C4)"><i class="fas fa-cloud"></i></div>
+    <div><h3 id="cloudTitle">เชื่อม Google Sheets</h3><p>ข้อมูลร้านค้ากลาง — ทุกเครื่องเห็นข้อมูลเดียวกัน</p></div>
+    <button class="x" onclick="closeCloud()" aria-label="ปิด" title="ปิด"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="cl-wrap">
+    <div class="cl-status" id="clStatus"></div>
+    <div>
+      <label class="f-label" for="clUrl">URL ของ Apps Script (ลงท้าย /exec)</label>
+      <input id="clUrl" class="f-input cl-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    </div>
+    <div class="cl-row">
+      <button class="btn btn-primary" id="clTestBtn" onclick="cloudTestAndSave()"><i class="fas fa-plug-circle-check"></i> ทดสอบและบันทึก</button>
+      <button class="btn btn-ghost" id="clSyncBtn" onclick="cloudSyncNow()"><i class="fas fa-rotate"></i> ซิงค์ตอนนี้</button>
+    </div>
+    <div class="cl-row" id="clMore">
+      <button class="btn btn-ghost" onclick="copyCloudLink()"><i class="fas fa-link"></i> ลิงก์ตั้งค่าเครื่องอื่น</button>
+      <button class="btn btn-ghost" onclick="cloudUploadLocal()"><i class="fas fa-cloud-arrow-up"></i> ส่งข้อมูลในเครื่องขึ้น Sheets</button>
+      <button class="btn btn-ghost" onclick="cloudDisconnect()"><i class="fas fa-link-slash"></i> ยกเลิกการเชื่อม</button>
+    </div>
+    <div class="cl-help">
+      แอปนี้ฝัง URL ของ SBK ไว้แล้ว — ทุกเครื่องเชื่อมอัตโนมัติ ไม่ต้องตั้งค่า<br>
+      ดึงข้อมูลจากทุกแท็บชั้น (ชั้น_B, ชั้น_1 … ชั้น_6) · เพิ่มร้านผ่านแอป → ไปอยู่แท็บของชั้นนั้น<br>
+      แก้ข้อมูลตรงใน Google Sheets ได้ตามปกติ แอปทุกเครื่องจะเห็นภายในประมาณ 1 นาที · ประวัติการแก้อยู่แท็บ AuditLog<br>
+      ร้านโปรด (หัวใจ) ยังเก็บแยกในแต่ละเครื่อง
+    </div>
   </div>
 </div>
 
@@ -1812,7 +1879,7 @@ function catIcon(n){ return (CAT_META[n]||{}).i || 'fa-shapes'; }
 /* ── STATE ──
    ข้อมูลเก็บใน localStorage เพื่อให้แก้ไขแล้วอยู่ถาวรในเครื่อง
    ถ้ายังไม่เคยแก้ไข ใช้ DEFAULT_SHOPS (ข้อมูลต้นฉบับ 410 ร้าน) */
-const APP_VERSION = 'v33';
+const APP_VERSION = 'v35';
 const VALID_FLOORS = ['B','1','2','3','4','5','6'];
 const FLOOR_RANK = {B:0,'1':1,'2':2,'3':3,'4':4,'5':5,'6':6};
 
@@ -1827,6 +1894,7 @@ function normalizeShop(x){
   let floor = str(x.floor).replace(/^ชั้น\s*/,'').toUpperCase();
   if(!room || !nameTh || !VALID_FLOORS.includes(floor)) return null;
   const o = { room, floor, nameTh, nameEn:str(x.nameEn), cat:str(x.cat), tel:str(x.tel), zone:str(x.zone) };
+  if(/^[\w-]{4,64}$/.test(str(x.id))) o.id = str(x.id);   // v34: รหัสแถวใน Google Sheets (ใช้แก้ไข/ลบให้ถูกแถว)
   if(str(x.mapRef)) o.mapRef = str(x.mapRef);   // v31: ห้องบนแผนผังที่ผู้ใช้ผูกเอง (เลขห้องในแปลน หรือ "@x,y")
   return o;
 }
@@ -2626,6 +2694,7 @@ function closeDrawer(){
   document.getElementById('drawerBg').classList.remove('show');
   document.getElementById('drawer').classList.remove('show');
   document.getElementById('fab').classList.remove('rot');
+  cloudFlushPending();
 }
 
 let _saving = false;
@@ -2675,6 +2744,21 @@ async function saveShop(){
     if(!ok) return;
   }
 
+  /* v34: เชื่อม Sheets อยู่ → บันทึกลง Sheets ก่อน สำเร็จแล้วจึงเปลี่ยนในเครื่อง (ไม่สำเร็จ = ข้อมูลในเครื่องไม่เปลี่ยน) */
+  if(cloudOn()){
+    data.id = (old && old.id) || newShopId();
+    if(isEdit && !old.id){ toast(cloudNoIdMsg(),'error'); return; }
+    const btn = document.getElementById('saveBtn');
+    _saving = true; btn.disabled = true; const bh = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังบันทึกลง Sheets…';
+    let res = null;
+    try{ res = await cloudWrite('upsert', {...data, mapRef: data.mapRef || ''}); }
+    catch(err){ toast(err.message, 'error'); }
+    finally{ _saving = false; btn.disabled = false; btn.innerHTML = bh; }
+    if(!res) return;
+    const at = isEdit ? shops.indexOf(old) : -1;          // รายการอาจถูกซิงค์ใหม่ระหว่างรอ
+    if(isEdit && at < 0){ closeDrawer(); cloudSync(true); toast('บันทึกลง Google Sheets แล้ว'); return; }
+  }
   if(isEdit && MV.sel===old) MV.sel = data;
   if(isEdit){
     /* ร้านโปรดผูกกับคีย์ "ห้อง|ชื่อ" — แก้ห้อง/ชื่อแล้วต้องย้ายคีย์ตาม ไม่งั้นหัวใจหาย */
@@ -2691,16 +2775,26 @@ async function saveShop(){
   closeDrawer();
   buildCategories();  // หมวดอาจเพิ่ม/หายไปหลังแก้ไข จึงต้องสร้างชิปใหม่
   render();
-  toast(isEdit ? 'แก้ไขข้อมูลเรียบร้อยแล้ว' : 'เพิ่มร้านค้าใหม่เรียบร้อยแล้ว');
+  toast((isEdit ? 'แก้ไขข้อมูลเรียบร้อยแล้ว' : 'เพิ่มร้านค้าใหม่เรียบร้อยแล้ว') + (cloudOn() ? ' · บันทึกลง Google Sheets แล้ว' : ''));
   haptic(10);
+  if(cloudOn()) setTimeout(()=>cloudSync(true), 300);
 }
 
 async function deleteShop(i){
   const s = shops[i];
   if(!s) return;
-  const ok = await askConfirm({title:'ลบร้านค้านี้?', msg:`${s.room} · ${s.nameTh}\nลบแล้วกู้คืนไม่ได้ (ยกเว้นรีเซ็ตข้อมูลต้นฉบับ)`,
+  const ok = await askConfirm({title:'ลบร้านค้านี้?', msg: cloudOn()
+      ? `${s.room} · ${s.nameTh}\nลบออกจาก Google Sheets — ทุกเครื่องจะไม่เห็นร้านนี้\n(กู้คืนได้ในชีต: ลบคำว่า "ลบแล้ว" ในคอลัมน์สถานะลบ)`
+      : `${s.room} · ${s.nameTh}\nลบแล้วกู้คืนไม่ได้ (ยกเว้นรีเซ็ตข้อมูลต้นฉบับ)`,
     ok:'ลบร้าน', icon:'fa-trash', danger:true});
   if(!ok) return;
+  if(cloudOn()){
+    if(!s.id){ toast(cloudNoIdMsg(),'error'); return; }
+    let res = null;
+    try{ res = await cloudWrite('delete', {id:s.id}); }catch(err){ toast(err.message,'error'); }
+    if(!res) return;
+    setTimeout(()=>cloudSync(true), 300);
+  }
   /* หาตำแหน่งใหม่จากตัววัตถุ เผื่อรายการเปลี่ยนระหว่างรอยืนยัน */
   const at = shops.indexOf(s);
   if(at<0) return;
@@ -2716,6 +2810,13 @@ async function deleteShop(i){
 
 async function resetToDefault(){
   closeExpMenu();
+  if(cloudOn()){
+    const ok2 = await askConfirm({title:'แทนข้อมูลใน Google Sheets ด้วยข้อมูลต้นฉบับ?',
+      msg:`ส่งข้อมูลต้นฉบับ ${DEFAULT_SHOPS.length} ร้าน (${DEFAULT_DATA_VER}) ขึ้น Sheets แทนข้อมูลทั้งหมด\nทุกเครื่องจะเห็นชุดนี้ · ข้อมูลเดิมทุกแท็บถูกสำรองเป็นแท็บใหม่ในชีต`,
+      ok:'แทนข้อมูล', icon:'fa-rotate-left', danger:true});
+    if(ok2) cloudReplaceAll(DEFAULT_SHOPS);
+    return;
+  }
   const ok = await askConfirm({title:'รีเซ็ตข้อมูลต้นฉบับ?',
     msg:`กลับเป็น ${DEFAULT_SHOPS.length} ร้านค้าต้นฉบับ\nข้อมูลที่แก้ไขทั้งหมดในเครื่องนี้จะหายไป\n(แนะนำ: ส่งออก JSON สำรองไว้ก่อน)`,
     ok:'รีเซ็ต', icon:'fa-rotate-left', danger:true});
@@ -2873,10 +2974,12 @@ function importJSON(e){
         toast('ไม่พบรายการที่ใช้ได้ในไฟล์ (ต้องมีเลขห้อง ชื่อร้าน และชั้น B,1–6)','error');
         return;
       }
-      const ok = await askConfirm({title:'แทนที่ข้อมูลทั้งหมด?',
-        msg:`ไฟล์: ${clean.length} ร้าน${bad?` (ข้าม ${bad} รายการที่ข้อมูลไม่ครบ)`:''}\nข้อมูลปัจจุบัน ${shops.length} ร้านจะถูกแทนที่`,
-        ok:'นำเข้า', icon:'fa-file-import'});
+      const ok = await askConfirm({title: cloudOn() ? 'แทนข้อมูลใน Google Sheets?' : 'แทนที่ข้อมูลทั้งหมด?',
+        msg:`ไฟล์: ${clean.length} ร้าน${bad?` (ข้าม ${bad} รายการที่ข้อมูลไม่ครบ)`:''}\nข้อมูลปัจจุบัน ${shops.length} ร้านจะถูกแทนที่`
+          + (cloudOn() ? '\nทุกเครื่องจะเห็นชุดนี้ · ข้อมูลเดิมทุกแท็บถูกสำรองเป็นแท็บใหม่ในชีต' : ''),
+        ok:'นำเข้า', icon:'fa-file-import', danger: cloudOn()});
       if(!ok) return;
+      if(cloudOn()){ cloudReplaceAll(clean); return; }
       shops = clean;
       persist();
       if(currentCat!=='ALL' && !shops.some(s=>s.cat===currentCat)) currentCat='ALL';
@@ -3422,8 +3525,9 @@ function mapAddShopInRoom(li){
   _pendingMapRef = {floor:MV.floor, ref:L[0]};
 }
 /* ผูกร้าน (ที่ยังไม่มีตำแหน่ง) เข้ากับป้ายเลขห้องในแปลน */
-function mapLinkShop(i, li){
-  const s = shops[i], L = MAP_DATA[s.floor].labels[li]; if(!s || !L) return;
+async function mapLinkShop(i, li){
+  const s = shops[i], L = s && MAP_DATA[s.floor].labels[li]; if(!s || !L) return;
+  if(!await cloudPatchShop(s, {mapRef:L[0]})) return;
   s.mapRef = L[0];
   persist();
   setTimeout(()=>{ mapShowFloor(s.floor, true); mapSelect(s, true); }, 30);
@@ -3443,6 +3547,7 @@ function mapStartPick(i){
 }
 function mapCancelPick(){
   MV.pick = null;
+  cloudFlushPending();
   const n = mapEl('mapNote'); n.className = 'map-note'; n.textContent = '';
   mapEl('mapVp').classList.remove('picking');
 }
@@ -3460,13 +3565,17 @@ function mapPickAt(cx, cy, gEl, eEl){
   }
   if(MV.floor!==s.floor){ toast(`ร้านนี้อยู่${FLOOR_NAME[s.floor]} — เปลี่ยนชั้นในข้อมูลร้านก่อน`, 'error'); return; }
   mapCancelPick();
+  cloudPatchShop(s, {mapRef:ref}).then(ok=>{
+  if(!ok) return;
   s.mapRef = ref;
   persist();
   setTimeout(()=>{ mapShowFloor(s.floor, true); mapSelect(s, true); }, 30);
   toast(`กำหนดตำแหน่ง "${s.nameTh}" แล้ว${ref.charAt(0)==='@'?'':' (ห้อง '+ref+')'}`);
+  });
 }
-function mapUnlink(i){
+async function mapUnlink(i){
   const s = shops[i]; if(!s) return;
+  if(!await cloudPatchShop(s, {mapRef:''})) return;
   delete s.mapRef;
   persist();
   setTimeout(()=>{ mapShowFloor(s.floor, true); mapSelect(s, true); }, 30);
@@ -3513,6 +3622,7 @@ function playAppIntro(){
 let _dataChecked = false;
 async function checkDataUpdate(){
   if(_dataChecked) return; _dataChecked = true;
+  if(cloudOn()) return;            // v34: ข้อมูลมาจาก Google Sheets — ไม่ต้องเทียบกับชุดที่ฝังในไฟล์
   let ver = null;
   try{ ver = localStorage.getItem('sbk_dir_ver'); }catch(e){ return; }
   if(ver === DEFAULT_DATA_VER) return;
@@ -3530,6 +3640,326 @@ async function checkDataUpdate(){
   buildCategories(); updateFavBadge(); render();
   toast(`อัปเดตเป็นข้อมูลชุดใหม่ ${shops.length} ร้านแล้ว`);
 }
+
+/* ══════════ GOOGLE SHEETS — ข้อมูลร้านค้ากลาง (v34 · v35 ไม่ใช้ PIN + ทุกแท็บชั้น) ══════════
+   ทำไม: เดิมการแก้ไขเก็บในเครื่องใครเครื่องมัน → แต่ละเครื่องเห็นข้อมูลไม่ตรงกัน
+   เชื่อมแล้ว: Google Sheets = แหล่งความจริงเดียว
+   · อ่าน: JSONP (/exec redirect ข้ามโดเมน fetch อ่านผลไม่ได้ โดยเฉพาะเปิดจาก file://) ส่ง since=<stamp>
+     → ข้อมูลไม่เปลี่ยน server ตอบ notModified ไม่กี่ไบต์ · ลองใหม่เอง 3 ครั้งเมื่อสัญญาณหลุด
+   · เขียน: ลง Sheets ก่อนเสมอ สำเร็จแล้วจึงเปลี่ยนในเครื่อง — ไม่มี "บันทึกแล้ว" ทั้งที่ชีตยังไม่ได้รับ
+   · ออฟไลน์: ใช้ข้อมูลล่าสุดที่เก็บในเครื่อง (localStorage) อ่านได้ตามปกติ แต่แก้ไขไม่ได้
+   · ซิงค์ระหว่างกำลังแก้ไข (ฟอร์มเปิด/เลือกห้อง/ยืนยัน) → พักข้อมูลใหม่ไว้ก่อน ใช้เมื่อปิดหน้าต่าง (กัน index เลื่อน) */
+/* v35: ฝัง URL Web App ของ SBK ไว้ในแอป → ทุกเครื่องที่เปิดไฟล์นี้เชื่อม Google Sheets อัตโนมัติ (ไม่ต้องตั้งค่าทีละเครื่อง)
+   เปลี่ยน URL (Deploy ใหม่แบบ New deployment) = แก้บรรทัดนี้ หรือวาง URL ใหม่ในเมนู "เชื่อม Google Sheets" */
+const SHEETS_API_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbwY3VUVic0Sb7qaMoQ9RJz2H2rorpt5UoHm1mzv_aoecrUl31pFSXqRNF3x1nUnn9qnAg/exec';
+const BACKEND_VERSION = 'v35';
+const CLOUD_POLL_MS = 45000;
+const API_URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]{20,}\/exec$/;
+const Cloud = {stamp:'', syncing:false, again:false, last:0, state:'off', msg:'', pending:null,
+  info:null, seq:0, seedAsked:false, loaded:false, skipped:0, timer:null};
+
+function cloudUrl(){
+  let u = '';
+  try{ u = localStorage.getItem('sbk_api_url') || ''; }catch(e){}
+  return (u || SHEETS_API_URL_DEFAULT || '').trim();
+}
+function cloudOn(){ return API_URL_RE.test(cloudUrl()); }
+/* ร้านไม่มีรหัส = ยังดึงข้อมูลจาก Sheets ไม่สำเร็จ → บอกสาเหตุจริง (เช่น Code.gs รุ่นเก่า/เชื่อมต่อไม่ได้) */
+function cloudNoIdMsg(){ return Cloud.state==='err' && Cloud.msg ? Cloud.msg : 'ร้านนี้ยังไม่มีรหัสใน Sheets — กดซิงค์แล้วลองใหม่'; }
+function newShopId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+const cloudSleep = ms => new Promise(r=>setTimeout(r, ms));
+const hhmm = d => { const p = n=>String(n).padStart(2,'0'); return p(d.getHours())+':'+p(d.getMinutes()); };
+
+function jsonp(url, params={}, timeoutMs=20000){
+  return new Promise((resolve, reject)=>{
+    const cb = '__jp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const qs = new URLSearchParams({...params, callback:cb, _:String(Date.now())});
+    const s = document.createElement('script');
+    let done = false, timer = null;
+    const finish = ()=>{ done = true; clearTimeout(timer); try{ delete window[cb]; }catch(e){ window[cb] = undefined; } s.remove(); };
+    timer = setTimeout(()=>{ if(!done){ finish(); window[cb] = ()=>{}; reject(new Error('หมดเวลาเชื่อมต่อ Google Sheets กรุณาลองใหม่')); } }, timeoutMs);
+    window[cb] = data=>{ if(!done){ finish(); resolve(data); } };
+    s.onerror = ()=>{ if(!done){ finish(); reject(new Error('เชื่อมต่อ Apps Script ไม่ได้ (ตรวจอินเทอร์เน็ต / URL / การ Deploy)')); } };
+    // โหลดเสร็จแต่ไม่เรียก callback = Google ส่ง "หน้าเว็บ" มาแทนข้อมูล (ขอสิทธิ์/ไม่ได้ตั้ง Anyone/สคริปต์ error) → แจ้งทันที ไม่รอหมดเวลา
+    s.onload = ()=>{ setTimeout(()=>{ if(!done){ finish(); window[cb] = ()=>{}; const e = new Error('Apps Script ตอบเป็นหน้าเว็บแทนข้อมูล — ตรวจว่า Deploy เป็น "Anyone", กด Authorize แล้ว และ URL ลงท้าย /exec'); e.code = 'HTML'; reject(e); } }, 0); };
+    s.src = url + (url.includes('?') ? '&' : '?') + qs.toString();
+    document.head.appendChild(s);
+  });
+}
+async function cloudApi(action, params={}, url){
+  const u = url || cloudUrl();
+  const waits = [1500, 4000];
+  for(let i=0;;i++){
+    try{ return await jsonp(u, {action, ...params}, action==='list' ? 30000 : 20000); }
+    catch(e){ if(e.code==='HTML' || i>=waits.length) throw e; await cloudSleep(waits[i]); }
+  }
+}
+
+/* ── เขียนลง Sheets: ข้อมูลสั้นส่งด้วย JSONP (อ่านผลได้ทันที) · ยาว (แทนทั้งหมด) ส่ง POST แล้วยืนยันด้วยการอ่านกลับ
+   ส่งซ้ำได้ปลอดภัย: server ใช้ id ของร้าน (เพิ่มซ้ำ = ไม่เกิดแถวใหม่, แก้ค่าเดิม = unchanged) ── */
+async function cloudWrite(action, data){
+  if(!cloudOn()) throw new Error('ยังไม่ได้เชื่อม Google Sheets');
+  if(navigator.onLine === false) throw new Error('ไม่มีอินเทอร์เน็ต — การแก้ไขข้อมูลกลาง (Google Sheets) ต้องออนไลน์');
+  // v35 ไม่ใช้ PIN: Code.gs รุ่นเก่า (v34) ยังบังคับ PIN อยู่ → บอกวิธีแก้ทันที แทนที่จะรอจนหมดเวลา
+  if(Cloud.info && Cloud.info.pinRequired) throw new Error(OLD_BACKEND_MSG);
+  const params = {user:'แอป'};
+  for(let attempt=0; attempt<3; attempt++){
+    setSync('saving');
+    let res;
+    try{
+      const body = JSON.stringify(data);
+      const long = action==='replaceAll' || encodeURIComponent(body).length + cloudUrl().length + 200 > 1800;
+      res = long ? await cloudPost(action, params, data) : await cloudApi(action, {...params, data:body});
+    }catch(e){ setSync('err', e.message); throw e; }
+    if(res && res.ok){ setSync('ok'); return res; }
+    setSync(Cloud.loaded ? 'ok' : 'err');
+    if(res && res.code==='AUTH') throw new Error(OLD_BACKEND_MSG);
+    if(res && res.retry && attempt < 2){ await cloudSleep(1500); continue; }
+    throw new Error((res && res.error) || 'บันทึกลง Google Sheets ไม่สำเร็จ');
+  }
+  return null;
+}
+const OLD_BACKEND_MSG = 'Code.gs ในชีตยังเป็นรุ่นเก่า (ใช้ PIN / อ่านแท็บเดียว) — วางโค้ด Code_SBK_Directory_v35.gs แล้ว Deploy → Manage deployments → Edit → New version';
+async function cloudPost(action, params, data){
+  // POST แบบ no-cors อ่านคำตอบไม่ได้ → ยืนยันผลด้วยการอ่านกลับ
+  await fetch(cloudUrl(), {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({action, ...params, data})});
+  for(let i=0; i<6; i++){
+    await cloudSleep(1500 * (i + 1));
+    if(action==='replaceAll'){
+      const r = await cloudApi('list', {force:1}).catch(()=>null);
+      if(r && r.ok && Array.isArray(r.shops) && r.shops.length===data.shops.length){
+        const ids = new Set(r.shops.map(x=>x.id));
+        if(data.shops.every(s=>ids.has(s.id))) return {ok:true, count:r.shops.length, list:r};
+      }
+    }else{
+      const r = await cloudApi('get', {id:data.id}).catch(()=>null);
+      if(r && r.ok && r.row && Object.keys(data).every(k=>k==='id' || String(r.row[k] ?? '')===String(data[k] ?? '').trim())) return {ok:true, id:data.id};
+    }
+  }
+  return {ok:false, error:'ส่งข้อมูลแล้วแต่ยังยืนยันผลจาก Sheets ไม่ได้ (เซิร์ฟเวอร์ช้า?) — กด "ซิงค์ตอนนี้" เพื่อตรวจอีกครั้ง'};
+}
+/* แก้ช่องเดียวของร้าน (ตำแหน่งบนแผนผัง) — ไม่ได้เชื่อม Sheets = ผ่านทันที (บันทึกในเครื่องตามเดิม) */
+async function cloudPatchShop(s, patch){
+  if(!cloudOn()) return true;
+  if(!s.id){ toast(cloudNoIdMsg(),'error'); return false; }
+  try{
+    const r = await cloudWrite('upsert', {id:s.id, ...patch});
+    if(r) setTimeout(()=>cloudSync(true), 300);
+    return !!r;
+  }catch(e){ toast(e.message, 'error'); return false; }
+}
+async function cloudReplaceAll(list){
+  const payload = list.map(normalizeShop).filter(Boolean).map(s=>({...s, id: s.id || newShopId()}));
+  toast(`กำลังส่ง ${payload.length} ร้านขึ้น Google Sheets…`, 'info');
+  let r = null;
+  try{ r = await cloudWrite('replaceAll', {shops: payload}); }
+  catch(e){ toast(e.message, 'error'); return false; }
+  if(!r) return false;
+  Cloud.stamp = '';
+  if(r.list && Array.isArray(r.list.shops)){ Cloud.stamp = r.list.stamp || ''; applyCloudShops(r.list.shops); }
+  else await cloudSync(true);
+  toast(`ส่งข้อมูล ${payload.length} ร้านขึ้น Google Sheets แล้ว · ข้อมูลเดิมสำรองเป็นแท็บ "สำรอง_…" ในชีต`);
+  return true;
+}
+
+/* ── ซิงค์ (ดึงข้อมูลล่าสุดจาก Sheets) ── */
+function cloudSaveStamp(){ try{ localStorage.setItem('sbk_api_stamp', JSON.stringify({url:cloudUrl(), stamp:Cloud.stamp})); }catch(e){} }
+function cloudLoadStamp(){
+  try{ const o = JSON.parse(localStorage.getItem('sbk_api_stamp') || 'null'); if(o && o.url===cloudUrl()) Cloud.stamp = o.stamp || ''; }catch(e){}
+}
+function isEditingNow(){
+  return _saving || document.getElementById('drawer').classList.contains('show') || !!MV.pick || isConfirmOpen();
+}
+async function cloudSync(force=false){
+  if(!cloudOn()) return;
+  if(Cloud.syncing){ Cloud.again = true; return; }
+  if(!force && document.hidden) return;
+  Cloud.syncing = true;
+  const seq = ++Cloud.seq, url = cloudUrl();
+  setSync('sync');
+  try{
+    const r = await cloudApi('list', force ? {force:1} : {since:Cloud.stamp}, url);
+    if(seq !== Cloud.seq || url !== cloudUrl()) return;      // เปลี่ยน URL ระหว่างรอ → ทิ้งผลเก่า
+    if(!r || !r.ok){ const e = new Error((r && r.error) || 'ดึงข้อมูลจาก Sheets ไม่สำเร็จ'); e.code = r && r.code; throw e; }
+    if(r.version && r.version !== BACKEND_VERSION){
+      // Code.gs รุ่นเก่า (v34 อ่านแค่แท็บ ชั้น_B) → ห้ามเอาข้อมูลมาแทน ไม่งั้นรายการเหลือแค่ชั้นเดียว
+      const e = new Error(OLD_BACKEND_MSG); e.code = 'OLD'; throw e;
+    }
+    Cloud.last = Date.now();
+    if(r.version) Cloud.backendVer = r.version;
+    if(!r.notModified){
+      if(!Array.isArray(r.shops)) throw new Error('ข้อมูลจาก Sheets ผิดรูปแบบ');
+      if(r.shops.length===0 && shops.length>0){ setSync('ok'); offerSeed(); return; }   // ชีตว่าง: ไม่ล้างรายการในเครื่อง
+      Cloud.stamp = r.stamp || '';
+      applyCloudShops(r.shops);
+    }
+    setSync('ok');
+  }catch(e){
+    setSync('err', e.message);
+  }finally{
+    Cloud.syncing = false;
+    if(Cloud.again){ Cloud.again = false; setTimeout(()=>cloudSync(true), 60); }
+  }
+}
+function applyCloudShops(list){
+  const clean = list.map(normalizeShop).filter(Boolean);
+  Cloud.skipped = list.length - clean.length;
+  if(isEditingNow()){ Cloud.pending = clean; return; }
+  Cloud.pending = null;
+  cloudSaveStamp();
+  const first = !Cloud.loaded; Cloud.loaded = true;
+  if(JSON.stringify(clean) === JSON.stringify(shops)) return;
+  const selId = MV.sel && MV.sel.id;
+  shops = clean;
+  if(MV.sel) MV.sel = (selId && shops.find(s=>s.id===selId)) || null;   // คงร้านที่เลือกบนแผนผังไว้
+  persist();                       // เก็บในเครื่อง = ใช้ตอนออฟไลน์ / เปิดครั้งถัดไปเห็นทันที
+  if(currentCat!=='ALL' && !shops.some(s=>s.cat===currentCat)) currentCat = 'ALL';
+  buildCategories(); updateFavBadge(); render();
+  if(!first) toast(`ข้อมูลร้านค้าอัปเดตจาก Google Sheets (${shops.length} ร้าน)`, 'info');
+}
+function cloudFlushPending(){
+  if(!Cloud.pending) return;
+  setTimeout(()=>{ if(Cloud.pending && !isEditingNow()) applyCloudShops(Cloud.pending); }, 0);
+}
+async function offerSeed(){
+  if(Cloud.seedAsked) return;
+  Cloud.seedAsked = true;
+  const ok = await askConfirm({title:'Google Sheets ยังไม่มีข้อมูลร้านค้า',
+    msg:`ส่งข้อมูล ${shops.length} ร้านจากเครื่องนี้ขึ้น Sheets เป็นข้อมูลกลางหรือไม่?\nทุกเครื่องจะใช้ชุดนี้`,
+    ok:'ส่งขึ้น Sheets', icon:'fa-cloud-arrow-up'});
+  if(ok) cloudReplaceAll(shops);
+}
+
+/* ── ป้ายสถานะใต้ชื่อแอป ── */
+function setSync(state, msg){
+  Cloud.state = state; if(msg !== undefined) Cloud.msg = msg || '';
+  const chip = document.getElementById('syncChip'), t = document.getElementById('syncTxt');
+  if(!chip) return;
+  chip.classList.toggle('on', cloudOn());
+  chip.dataset.s = state;
+  t.textContent = state==='sync' ? 'กำลังซิงค์…'
+    : state==='saving' ? 'กำลังบันทึก…'
+    : state==='err' ? 'ออฟไลน์ · ข้อมูลในเครื่อง'
+    : state==='ok' ? 'Sheets · ' + (Cloud.last ? hhmm(new Date(Cloud.last)) : 'พร้อม')
+    : 'Sheets';
+  chip.title = state==='err' ? ('เชื่อม Google Sheets ไม่ได้: ' + Cloud.msg + '\nแสดงข้อมูลล่าสุดที่เก็บในเครื่อง') : 'ข้อมูลจาก Google Sheets — แตะเพื่อดูรายละเอียด';
+  if(document.getElementById('cloudModal').classList.contains('show')) renderCloudStatus();
+}
+
+/* ── หน้าตั้งค่า ── */
+function openCloud(){
+  closeExpMenu();
+  document.getElementById('clUrl').value = cloudUrl();
+  renderCloudStatus();
+  document.getElementById('cloudBg').classList.add('show');
+  document.getElementById('cloudModal').classList.add('show');
+}
+function closeCloud(){
+  document.getElementById('cloudBg').classList.remove('show');
+  document.getElementById('cloudModal').classList.remove('show');
+}
+function renderCloudStatus(){
+  const box = document.getElementById('clStatus');
+  const on = cloudOn();
+  document.getElementById('clSyncBtn').disabled = !on;
+  document.getElementById('clMore').style.display = on ? '' : 'none';
+  if(!on){
+    box.innerHTML = '<span class="warn">● ยังไม่ได้เชื่อม</span> — ตอนนี้ข้อมูลเก็บแยกในแต่ละเครื่อง<br>วาง URL ของ Apps Script ด้านล่างเพื่อใช้ Google Sheets เป็นข้อมูลกลาง';
+    return;
+  }
+  const I = Cloud.info, lines = [];
+  lines.push(Cloud.state==='err'
+    ? `<span class="err">● เชื่อมต่อไม่ได้</span> — ${escapeHtml(Cloud.msg)}<br>แสดงข้อมูลล่าสุดที่เก็บในเครื่อง (${shops.length} ร้าน)`
+    : `<span class="ok">● เชื่อมแล้ว</span> · ซิงค์ล่าสุด <b>${Cloud.last ? hhmm(new Date(Cloud.last)) : '—'}</b> · ${shops.length} ร้าน`);
+  if(I && Array.isArray(I.tabs)) lines.push(`ดึงจาก ${I.tabs.length} แท็บ: ` + I.tabs.map(t=>`<b>${escapeHtml(t.name)}</b> ${t.rows}`).join(' · '));
+  if(I) lines.push(`Code.gs <b>${escapeHtml(I.version)}</b>` + (I.version!==BACKEND_VERSION ? ` <span class="err">— แอปต้องการ ${BACKEND_VERSION}: วางโค้ดใหม่แล้ว Deploy → New version</span>` : ''));
+  const fc = {}; shops.forEach(s=>{ fc[s.floor] = (fc[s.floor]||0) + 1; });
+  lines.push('ร้านแยกตามชั้น: ' + VALID_FLOORS.map(f=>`${f} <b>${fc[f]||0}</b>`).join(' · '));
+  if(I && I.missing && I.missing.length) lines.push(`<span class="err">ไม่พบคอลัมน์: ${escapeHtml(I.missing.join(', '))} — รัน setup ใน Apps Script</span>`);
+  if(Cloud.skipped) lines.push(`<span class="warn">ข้าม ${Cloud.skipped} แถวในชีตที่ข้อมูลไม่ครบ (ต้องมีเลขห้อง ชื่อร้านไทย และชั้น B/1–6)</span>`);
+  box.innerHTML = lines.join('<br>');
+}
+async function cloudTestAndSave(){
+  const url = document.getElementById('clUrl').value.trim();
+  if(!API_URL_RE.test(url)){ toast('URL ไม่ถูกต้อง — ต้องเป็น https://script.google.com/macros/s/…/exec','error'); return; }
+  const btn = document.getElementById('clTestBtn'), bh = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> กำลังทดสอบ…';
+  try{
+    const r = await cloudApi('ping', {}, url);              // ทดสอบก่อน — ผิดแล้วคงค่าเดิม
+    if(!r || !r.ok) throw new Error((r && r.error) || 'Apps Script ตอบกลับไม่ถูกต้อง');
+    if(r.missing && r.missing.length) throw new Error('ชีตยังไม่พร้อม: ไม่พบคอลัมน์ ' + r.missing.join(', ') + ' — รัน setup ใน Apps Script ก่อน');
+    const changed = url !== cloudUrl();
+    try{ localStorage.setItem('sbk_api_url', url); }catch(e){}
+    Cloud.info = r;
+    if(changed){ Cloud.stamp = ''; Cloud.seq++; Cloud.loaded = false; Cloud.seedAsked = false; }
+    startCloudTimers();
+    toast(Array.isArray(r.tabs) ? `เชื่อม Google Sheets สำเร็จ · ${r.tabs.length} แท็บ ${r.rows} ร้าน` : OLD_BACKEND_MSG, Array.isArray(r.tabs) ? 'success' : 'error');
+    await cloudSync(true);
+  }catch(e){
+    toast(e.message, 'error');
+  }finally{
+    btn.disabled = false; btn.innerHTML = bh; renderCloudStatus();
+  }
+}
+function cloudSyncNow(){ Cloud.stamp = ''; cloudSync(true); }
+async function cloudUploadLocal(){
+  const ok = await askConfirm({title:'ส่งข้อมูลในเครื่องขึ้น Sheets?',
+    msg:`แทนข้อมูลทั้งหมดใน Google Sheets ด้วย ${shops.length} ร้านในเครื่องนี้\nข้อมูลเดิมทุกแท็บถูกสำรองเป็นแท็บใหม่ แล้วแยกลงแท็บตามชั้น`,
+    ok:'ส่งขึ้น Sheets', icon:'fa-cloud-arrow-up', danger:true});
+  if(ok) cloudReplaceAll(shops);
+}
+async function cloudDisconnect(){
+  const ok = await askConfirm({title:'ยกเลิกการเชื่อม Google Sheets?',
+    msg:'เครื่องนี้จะกลับไปใช้ข้อมูลที่เก็บในเครื่อง (ชุดล่าสุดที่ซิงค์ไว้)\nข้อมูลใน Sheets ไม่ถูกลบ', ok:'ยกเลิกการเชื่อม', icon:'fa-link-slash', danger:true});
+  if(!ok) return;
+  try{ localStorage.setItem('sbk_api_url', SHEETS_API_URL_DEFAULT ? 'off' : ''); localStorage.removeItem('sbk_api_stamp'); }catch(e){}
+  Cloud.seq++; Cloud.stamp = ''; stopCloudTimers();
+  setSync('off'); document.getElementById('clUrl').value = ''; renderCloudStatus();
+  toast('ยกเลิกการเชื่อมแล้ว — ใช้ข้อมูลในเครื่อง', 'info');
+}
+function copyCloudLink(){
+  // ลิงก์ที่มี #api=<URL> → เปิดบนเครื่องอื่นแล้วเชื่อมให้อัตโนมัติ (ไม่ต้องคัดลอก URL ยาว ๆ ทีละเครื่อง)
+  const link = location.href.split('#')[0].split('?')[0] + '#api=' + encodeURIComponent(cloudUrl());
+  const done = ()=>toast('คัดลอกลิงก์แล้ว — เปิดลิงก์นี้บนเครื่องอื่นเพื่อเชื่อม Sheets อัตโนมัติ');
+  const fail = ()=>{          // เบราว์เซอร์ที่ไม่มี Clipboard API / เปิดจาก file:// → วิธีเลือกข้อความแล้วคัดลอก
+    const ta = document.createElement('textarea');
+    ta.value = link; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('คัดลอกไม่สำเร็จ','error'); }
+    document.body.removeChild(ta);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(fail);
+  else fail();
+}
+function stopCloudTimers(){ clearInterval(Cloud.timer); Cloud.timer = null; }
+function startCloudTimers(){
+  stopCloudTimers();
+  if(cloudOn()) Cloud.timer = setInterval(()=>cloudSync(false), CLOUD_POLL_MS);
+}
+/* ── เริ่มทำงาน: รับ #api=<URL> → ใช้ข้อมูลในเครื่องแสดงทันที → ดึงจาก Sheets เบื้องหลัง ── */
+(function initCloud(){
+  const m = location.hash.match(/(?:^#|&)api=([^&]+)/);
+  if(m){
+    const u = decodeURIComponent(m[1]);
+    if(API_URL_RE.test(u)){ try{ localStorage.setItem('sbk_api_url', u); }catch(e){} }
+    try{ history.replaceState(null, '', location.href.split('#')[0]); }catch(e){}
+  }
+  // ผูกครั้งเดียวเสมอ (เชื่อมทีหลังจากเมนูก็ทำงาน) — cloudSync ไม่ทำอะไรถ้ายังไม่ได้เชื่อม
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && Date.now() - Cloud.last > 10000) cloudSync(false); });
+  window.addEventListener('online', ()=>cloudSync(false));
+  window.addEventListener('focus', ()=>{ if(Date.now() - Cloud.last > 20000) cloudSync(false); });
+  if(!cloudOn()){ setSync('off'); return; }
+  cloudLoadStamp();
+  setSync('sync');
+  cloudApi('ping').then(r=>{
+    if(!r || !r.ok) return;
+    Cloud.info = r;
+    if(r.version !== BACKEND_VERSION) toast(OLD_BACKEND_MSG, 'error');
+  }).catch(()=>{});
+  cloudSync(false);
+  startCloudTimers();
+})();
 
 /* ══════════ CONFIRM DIALOG (v21) ══════════
    แทน confirm() ของเบราว์เซอร์: สวย ตรงธีม และไม่บล็อกตัวจับเวลา/แอนิเมชัน
@@ -3555,6 +3985,7 @@ function closeConfirm(v){
   document.getElementById('cfBg').classList.remove('show');
   const r = _cfResolve; _cfResolve = null;
   if(r) r(!!v);
+  cloudFlushPending();
 }
 function isConfirmOpen(){ return document.getElementById('cfBox').classList.contains('show'); }
 
@@ -3586,6 +4017,7 @@ document.addEventListener('keydown', e=>{
   }
   if(e.key === 'Escape'){
     if(isConfirmOpen()){ closeConfirm(false); return; }
+    if(document.getElementById('cloudModal').classList.contains('show')){ closeCloud(); return; }
     if(catDdOpen){ closeCatDd(); return; }
     if(isMapOpen() && !document.getElementById('drawer').classList.contains('show')){
       if(MV.pick) mapCancelPick();
