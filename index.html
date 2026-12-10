@@ -1,7 +1,12 @@
 <!DOCTYPE html>
 <!--
+  ★ SBK Directory — แอปสำหรับเจ้าหน้าที่หน้างาน (ดูอย่างเดียว) v39-view
+    สร้างอัตโนมัติจาก OPS_Shop_Directory_Dashboard_v39.html ด้วย scripts/make_viewer.py — อย่าแก้ไฟล์นี้ตรงๆ
+    · ไม่มีเพิ่ม/แก้ไข/ลบ/นำเข้า/รีเซ็ต/ตั้งค่า Sheets/ตรวจคุณภาพ/ผูกตำแหน่ง (เอาปุ่มออก + ปิดที่ต้นฟังก์ชัน)
+    · อ่านข้อมูลจาก Google Sheets ชุดเดียวกับแอปหลักอัตโนมัติ (ทุก 30 วิ) · ค้นหา/แผนผัง/ร้านโปรด/โทร/QR/ส่งออก Excel ใช้ได้ปกติ
+    · เก็บข้อมูลในเครื่องแยกคีย์ (sbk_viewer_*) ไม่ปนกับแอปหลัก
   SBK Directory · ทำเนียบร้านค้า Seacon Bangkae — OPS_Shop_Directory_Dashboard
-  ไฟล์เดียว (HTML+CSS+JS) ข้อมูลต้นฉบับ 410 ร้าน (DEFAULT_SHOPS) แก้ไขแล้วเก็บใน localStorage 'sbk_dir_v3'
+  ไฟล์เดียว (HTML+CSS+JS) ข้อมูลต้นฉบับ 410 ร้าน (DEFAULT_SHOPS) แก้ไขแล้วเก็บใน localStorage 'sbk_viewer_v1'
   backend: Google Sheets ผ่าน Code_SBK_Directory_v35.gs (URL ฝังในแอป) · โหมดคีออสก์: ต้องแตะหน้าโลโก้เพื่อเข้า + ไม่ใช้งาน 90 วิ ล็อกกลับหน้าโลโก้
 
   v39 (2026-12-09) — แบบแปลนชั้น 1 + ชั้น B ฉบับ 16:32 (107 แยกเป็น 107A ChaTraMue / 107B Bonchon + Yakiniku Like 108 · MKB/V10 Lucky Gashapon)
@@ -136,15 +141,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=5.0,viewport-fit=cover">
 <meta name="theme-color" content="#EEF0FF">
-<title>SBK Directory · ทำเนียบร้านค้า Seacon Bangkae</title>
+<title>SBK Directory · สำหรับเจ้าหน้าที่ (ดูอย่างเดียว)</title>
 <link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIlNCSyBEaXJlY3Rvcnkg4oCUIOC4l+C4s+C5gOC4meC4teC4ouC4muC4o+C5ieC4suC4meC4hOC5ieC4siBTZWFjb24gQmFuZ2thZSIsICJzaG9ydF9uYW1lIjogIlNCSyBEaXJlY3RvcnkiLCAiZGVzY3JpcHRpb24iOiAi4Lij4Liw4Lia4Lia4LiE4LmJ4LiZ4Lir4Liy4Lij4LmJ4Liy4LiZ4LiE4LmJ4Liy4Lig4Liy4Lii4LmD4LiZ4Lio4Li54LiZ4Lii4LmM4LiB4Liy4Lij4LiE4LmJ4Liy4LiL4Li14LiE4Lit4LiZ4Lia4Liy4LiH4LmB4LiEIiwgInN0YXJ0X3VybCI6ICIuIiwgInNjb3BlIjogIi4iLCAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwgIm9yaWVudGF0aW9uIjogInBvcnRyYWl0IiwgImJhY2tncm91bmRfY29sb3IiOiAiIzFFMTg1NiIsICJ0aGVtZV9jb2xvciI6ICIjMkIxRjg2IiwgImxhbmciOiAidGgiLCAiaWNvbnMiOiBbeyJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhacFpYZENiM2c5SWpBZ01DQTFNVElnTlRFeUlpQjNhV1IwYUQwaU5URXlJaUJvWldsbmFIUTlJalV4TWlJK0NqeGtaV1p6UGdvOGJHbHVaV0Z5UjNKaFpHbGxiblFnYVdROUltSm5JaUI0TVQwaU1DSWdlVEU5SWpBaUlIZ3lQU0l4SWlCNU1qMGlNU0krUEhOMGIzQWdiMlptYzJWMFBTSXdJaUJ6ZEc5d0xXTnZiRzl5UFNJak1rSXhSamcySWk4K1BITjBiM0FnYjJabWMyVjBQU0l1TlNJZ2MzUnZjQzFqYjJ4dmNqMGlJelZDTkVKRlFTSXZQanh6ZEc5d0lHOW1abk5sZEQwaU1TSWdjM1J2Y0MxamIyeHZjajBpSXpCRlFUVkROQ0l2UGp3dmJHbHVaV0Z5UjNKaFpHbGxiblErQ2p4eVlXUnBZV3hIY21Ga2FXVnVkQ0JwWkQwaWJ6RWlJR040UFNJdU1UVWlJR041UFNJdU1UZ2lJSEk5SWk0MU5TSStQSE4wYjNBZ2IyWm1jMlYwUFNJd0lpQnpkRzl3TFdOdmJHOXlQU0lqUmpBME1EZEJJaUJ6ZEc5d0xXOXdZV05wZEhrOUlpNDFOU0l2UGp4emRHOXdJRzltWm5ObGREMGlNU0lnYzNSdmNDMWpiMnh2Y2owaUkwWXdOREEzUVNJZ2MzUnZjQzF2Y0dGamFYUjVQU0l3SWk4K1BDOXlZV1JwWVd4SGNtRmthV1Z1ZEQ0S1BISmhaR2xoYkVkeVlXUnBaVzUwSUdsa1BTSnZNaUlnWTNnOUlpNDVNaUlnWTNrOUlpNDVNaUlnY2owaUxqWWlQanh6ZEc5d0lHOW1abk5sZEQwaU1DSWdjM1J2Y0MxamIyeHZjajBpSXpFNFFqVTROQ0lnYzNSdmNDMXZjR0ZqYVhSNVBTSXVOalVpTHo0OGMzUnZjQ0J2Wm1aelpYUTlJakVpSUhOMGIzQXRZMjlzYjNJOUlpTXhPRUkxT0RRaUlITjBiM0F0YjNCaFkybDBlVDBpTUNJdlBqd3ZjbUZrYVdGc1IzSmhaR2xsYm5RK0NqeHNhVzVsWVhKSGNtRmthV1Z1ZENCcFpEMGljR2x1SWlCNE1UMGlNQ0lnZVRFOUlqQWlJSGd5UFNJd0lpQjVNajBpTVNJK1BITjBiM0FnYjJabWMyVjBQU0l3SWlCemRHOXdMV052Ykc5eVBTSWpSa1pHUmtaR0lpOCtQSE4wYjNBZ2IyWm1jMlYwUFNJeElpQnpkRzl3TFdOdmJHOXlQU0lqUlRSRk4wWkdJaTgrUEM5c2FXNWxZWEpIY21Ga2FXVnVkRDRLUEd4cGJtVmhja2R5WVdScFpXNTBJR2xrUFNKa2IyOXlJaUI0TVQwaU1DSWdlVEU5SWpBaUlIZ3lQU0l4SWlCNU1qMGlNU0krUEhOMGIzQWdiMlptYzJWMFBTSXdJaUJ6ZEc5d0xXTnZiRzl5UFNJak5rUTFSRVkwSWk4K1BITjBiM0FnYjJabWMyVjBQU0l4SWlCemRHOXdMV052Ykc5eVBTSWpNRVZCTlVNMElpOCtQQzlzYVc1bFlYSkhjbUZrYVdWdWRENEtQR3hwYm1WaGNrZHlZV1JwWlc1MElHbGtQU0puYkNJZ2VERTlJakFpSUhreFBTSXdJaUI0TWowaU1DSWdlVEk5SWpFaVBqeHpkRzl3SUc5bVpuTmxkRDBpTUNJZ2MzUnZjQzFqYjJ4dmNqMGlJMlptWmlJZ2MzUnZjQzF2Y0dGamFYUjVQU0l1TWpVaUx6NDhjM1J2Y0NCdlptWnpaWFE5SWk0ME5TSWdjM1J2Y0MxamIyeHZjajBpSTJabVppSWdjM1J2Y0MxdmNHRmphWFI1UFNJd0lpOCtQQzlzYVc1bFlYSkhjbUZrYVdWdWRENEtQQzlrWldaelBnbzhjbVZqZENCM2FXUjBhRDBpTlRFeUlpQm9aV2xuYUhROUlqVXhNaUlnY25nOUlqRXhOaUlnWm1sc2JEMGlkWEpzS0NOaVp5a2lMejRLUEhKbFkzUWdkMmxrZEdnOUlqVXhNaUlnYUdWcFoyaDBQU0kxTVRJaUlISjRQU0l4TVRZaUlHWnBiR3c5SW5WeWJDZ2piekVwSWk4K0NqeHlaV04wSUhkcFpIUm9QU0kxTVRJaUlHaGxhV2RvZEQwaU5URXlJaUJ5ZUQwaU1URTJJaUJtYVd4c1BTSjFjbXdvSTI4eUtTSXZQZ284Y21WamRDQjNhV1IwYUQwaU5URXlJaUJvWldsbmFIUTlJalV4TWlJZ2NuZzlJakV4TmlJZ1ptbHNiRDBpZFhKc0tDTm5iQ2tpTHo0S1BHVnNiR2x3YzJVZ1kzZzlJakkxTmlJZ1kzazlJalF4TUNJZ2NuZzlJamMwSWlCeWVUMGlNVFFpSUdacGJHdzlJaU13UWpBNU1qQWlJRzl3WVdOcGRIazlJaTR6TlNJdlBnbzhjR0YwYUNCa1BTSk5NalUySURRd05DQkRNak13SURNMk5DQXhNakFnTWprd0lERXlNQ0F5TURBZ1FURXpOaUF4TXpZZ01DQXhJREVnTXpreUlESXdNQ0JETXpreUlESTVNQ0F5T0RJZ016WTBJREkxTmlBME1EUWdXaUlnWm1sc2JEMGlkWEpzS0NOd2FXNHBJaTgrQ2p4eVpXTjBJSGc5SWpFNE1pSWdlVDBpTVRRd0lpQjNhV1IwYUQwaU1UUTRJaUJvWldsbmFIUTlJakV6TWlJZ2NuZzlJakl3SWlCbWFXeHNQU0oxY213b0kyUnZiM0lwSWk4K0NqeHlaV04wSUhnOUlqRTVOU0lnZVQwaU1UVXpJaUIzYVdSMGFEMGlOVGNpSUdobGFXZG9kRDBpTVRBMklpQnllRDBpTnlJZ1ptbHNiRDBpSTJabVppSXZQZ284Y21WamRDQjRQU0l5TmpBaUlIazlJakUxTXlJZ2QybGtkR2c5SWpVM0lpQm9aV2xuYUhROUlqRXdOaUlnY25nOUlqY2lJR1pwYkd3OUlpTm1abVlpTHo0S1BIQmhkR2dnWkQwaVRUSTFOaUE0T0NCTU1qZ3lJREV4T0NCTU1qTXdJREV4T0NCYUlpQm1hV3hzUFNJalJqVkJOVEkwSWk4K0NqeHlaV04wSUhnOUlqRTBNU0lnZVQwaU5ETTJJaUIzYVdSMGFEMGlNak13SWlCb1pXbG5hSFE5SWpNMklpQnllRDBpTVRnaUlHWnBiR3c5SWlObVptWWlJRzl3WVdOcGRIazlJaTQ1TlNJdlBnbzhaejRLUEdOcGNtTnNaU0JqZUQwaU1UWTJJaUJqZVQwaU5EVTBJaUJ5UFNJeE1DSWdabWxzYkQwaUl6WkVOVVJHTkNJdlBqeGphWEpqYkdVZ1kzZzlJakU1TmlJZ1kzazlJalExTkNJZ2NqMGlNVEFpSUdacGJHdzlJaU5HTURRd04wRWlMejQ4WTJseVkyeGxJR040UFNJeU1qWWlJR041UFNJME5UUWlJSEk5SWpFd0lpQm1hV3hzUFNJalJqVkJOVEkwSWk4K0NqeGphWEpqYkdVZ1kzZzlJakkxTmlJZ1kzazlJalExTkNJZ2NqMGlNVEFpSUdacGJHdzlJaU14T0VJMU9EUWlMejQ4WTJseVkyeGxJR040UFNJeU9EWWlJR041UFNJME5UUWlJSEk5SWpFd0lpQm1hV3hzUFNJak1FVkJOVU0wSWk4K1BHTnBjbU5zWlNCamVEMGlNekUySWlCamVUMGlORFUwSWlCeVBTSXhNQ0lnWm1sc2JEMGlJemhDTlVOR05pSXZQanhqYVhKamJHVWdZM2c5SWpNME5pSWdZM2s5SWpRMU5DSWdjajBpTVRBaUlHWnBiR3c5SWlORlJqWkdRVFVpTHo0S1BDOW5QZ284TDNOMlp6ND0iLCAic2l6ZXMiOiAiMTkyeDE5MiIsICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLCAicHVycG9zZSI6ICJhbnkifSwgeyJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhacFpYZENiM2c5SWpBZ01DQTFNVElnTlRFeUlpQjNhV1IwYUQwaU5URXlJaUJvWldsbmFIUTlJalV4TWlJK0NqeGtaV1p6UGdvOGJHbHVaV0Z5UjNKaFpHbGxiblFnYVdROUltSm5JaUI0TVQwaU1DSWdlVEU5SWpBaUlIZ3lQU0l4SWlCNU1qMGlNU0krUEhOMGIzQWdiMlptYzJWMFBTSXdJaUJ6ZEc5d0xXTnZiRzl5UFNJak1rSXhSamcySWk4K1BITjBiM0FnYjJabWMyVjBQU0l1TlNJZ2MzUnZjQzFqYjJ4dmNqMGlJelZDTkVKRlFTSXZQanh6ZEc5d0lHOW1abk5sZEQwaU1TSWdjM1J2Y0MxamIyeHZjajBpSXpCRlFUVkROQ0l2UGp3dmJHbHVaV0Z5UjNKaFpHbGxiblErQ2p4eVlXUnBZV3hIY21Ga2FXVnVkQ0JwWkQwaWJ6RWlJR040UFNJdU1UVWlJR041UFNJdU1UZ2lJSEk5SWk0MU5TSStQSE4wYjNBZ2IyWm1jMlYwUFNJd0lpQnpkRzl3TFdOdmJHOXlQU0lqUmpBME1EZEJJaUJ6ZEc5d0xXOXdZV05wZEhrOUlpNDFOU0l2UGp4emRHOXdJRzltWm5ObGREMGlNU0lnYzNSdmNDMWpiMnh2Y2owaUkwWXdOREEzUVNJZ2MzUnZjQzF2Y0dGamFYUjVQU0l3SWk4K1BDOXlZV1JwWVd4SGNtRmthV1Z1ZEQ0S1BISmhaR2xoYkVkeVlXUnBaVzUwSUdsa1BTSnZNaUlnWTNnOUlpNDVNaUlnWTNrOUlpNDVNaUlnY2owaUxqWWlQanh6ZEc5d0lHOW1abk5sZEQwaU1DSWdjM1J2Y0MxamIyeHZjajBpSXpFNFFqVTROQ0lnYzNSdmNDMXZjR0ZqYVhSNVBTSXVOalVpTHo0OGMzUnZjQ0J2Wm1aelpYUTlJakVpSUhOMGIzQXRZMjlzYjNJOUlpTXhPRUkxT0RRaUlITjBiM0F0YjNCaFkybDBlVDBpTUNJdlBqd3ZjbUZrYVdGc1IzSmhaR2xsYm5RK0NqeHNhVzVsWVhKSGNtRmthV1Z1ZENCcFpEMGljR2x1SWlCNE1UMGlNQ0lnZVRFOUlqQWlJSGd5UFNJd0lpQjVNajBpTVNJK1BITjBiM0FnYjJabWMyVjBQU0l3SWlCemRHOXdMV052Ykc5eVBTSWpSa1pHUmtaR0lpOCtQSE4wYjNBZ2IyWm1jMlYwUFNJeElpQnpkRzl3TFdOdmJHOXlQU0lqUlRSRk4wWkdJaTgrUEM5c2FXNWxZWEpIY21Ga2FXVnVkRDRLUEd4cGJtVmhja2R5WVdScFpXNTBJR2xrUFNKa2IyOXlJaUI0TVQwaU1DSWdlVEU5SWpBaUlIZ3lQU0l4SWlCNU1qMGlNU0krUEhOMGIzQWdiMlptYzJWMFBTSXdJaUJ6ZEc5d0xXTnZiRzl5UFNJak5rUTFSRVkwSWk4K1BITjBiM0FnYjJabWMyVjBQU0l4SWlCemRHOXdMV052Ykc5eVBTSWpNRVZCTlVNMElpOCtQQzlzYVc1bFlYSkhjbUZrYVdWdWRENEtQR3hwYm1WaGNrZHlZV1JwWlc1MElHbGtQU0puYkNJZ2VERTlJakFpSUhreFBTSXdJaUI0TWowaU1DSWdlVEk5SWpFaVBqeHpkRzl3SUc5bVpuTmxkRDBpTUNJZ2MzUnZjQzFqYjJ4dmNqMGlJMlptWmlJZ2MzUnZjQzF2Y0dGamFYUjVQU0l1TWpVaUx6NDhjM1J2Y0NCdlptWnpaWFE5SWk0ME5TSWdjM1J2Y0MxamIyeHZjajBpSTJabVppSWdjM1J2Y0MxdmNHRmphWFI1UFNJd0lpOCtQQzlzYVc1bFlYSkhjbUZrYVdWdWRENEtQQzlrWldaelBnbzhjbVZqZENCM2FXUjBhRDBpTlRFeUlpQm9aV2xuYUhROUlqVXhNaUlnY25nOUlqRXhOaUlnWm1sc2JEMGlkWEpzS0NOaVp5a2lMejRLUEhKbFkzUWdkMmxrZEdnOUlqVXhNaUlnYUdWcFoyaDBQU0kxTVRJaUlISjRQU0l4TVRZaUlHWnBiR3c5SW5WeWJDZ2piekVwSWk4K0NqeHlaV04wSUhkcFpIUm9QU0kxTVRJaUlHaGxhV2RvZEQwaU5URXlJaUJ5ZUQwaU1URTJJaUJtYVd4c1BTSjFjbXdvSTI4eUtTSXZQZ284Y21WamRDQjNhV1IwYUQwaU5URXlJaUJvWldsbmFIUTlJalV4TWlJZ2NuZzlJakV4TmlJZ1ptbHNiRDBpZFhKc0tDTm5iQ2tpTHo0S1BHVnNiR2x3YzJVZ1kzZzlJakkxTmlJZ1kzazlJalF4TUNJZ2NuZzlJamMwSWlCeWVUMGlNVFFpSUdacGJHdzlJaU13UWpBNU1qQWlJRzl3WVdOcGRIazlJaTR6TlNJdlBnbzhjR0YwYUNCa1BTSk5NalUySURRd05DQkRNak13SURNMk5DQXhNakFnTWprd0lERXlNQ0F5TURBZ1FURXpOaUF4TXpZZ01DQXhJREVnTXpreUlESXdNQ0JETXpreUlESTVNQ0F5T0RJZ016WTBJREkxTmlBME1EUWdXaUlnWm1sc2JEMGlkWEpzS0NOd2FXNHBJaTgrQ2p4eVpXTjBJSGc5SWpFNE1pSWdlVDBpTVRRd0lpQjNhV1IwYUQwaU1UUTRJaUJvWldsbmFIUTlJakV6TWlJZ2NuZzlJakl3SWlCbWFXeHNQU0oxY213b0kyUnZiM0lwSWk4K0NqeHlaV04wSUhnOUlqRTVOU0lnZVQwaU1UVXpJaUIzYVdSMGFEMGlOVGNpSUdobGFXZG9kRDBpTVRBMklpQnllRDBpTnlJZ1ptbHNiRDBpSTJabVppSXZQZ284Y21WamRDQjRQU0l5TmpBaUlIazlJakUxTXlJZ2QybGtkR2c5SWpVM0lpQm9aV2xuYUhROUlqRXdOaUlnY25nOUlqY2lJR1pwYkd3OUlpTm1abVlpTHo0S1BIQmhkR2dnWkQwaVRUSTFOaUE0T0NCTU1qZ3lJREV4T0NCTU1qTXdJREV4T0NCYUlpQm1hV3hzUFNJalJqVkJOVEkwSWk4K0NqeHlaV04wSUhnOUlqRTBNU0lnZVQwaU5ETTJJaUIzYVdSMGFEMGlNak13SWlCb1pXbG5hSFE5SWpNMklpQnllRDBpTVRnaUlHWnBiR3c5SWlObVptWWlJRzl3WVdOcGRIazlJaTQ1TlNJdlBnbzhaejRLUEdOcGNtTnNaU0JqZUQwaU1UWTJJaUJqZVQwaU5EVTBJaUJ5UFNJeE1DSWdabWxzYkQwaUl6WkVOVVJHTkNJdlBqeGphWEpqYkdVZ1kzZzlJakU1TmlJZ1kzazlJalExTkNJZ2NqMGlNVEFpSUdacGJHdzlJaU5HTURRd04wRWlMejQ4WTJseVkyeGxJR040UFNJeU1qWWlJR041UFNJME5UUWlJSEk5SWpFd0lpQm1hV3hzUFNJalJqVkJOVEkwSWk4K0NqeGphWEpqYkdVZ1kzZzlJakkxTmlJZ1kzazlJalExTkNJZ2NqMGlNVEFpSUdacGJHdzlJaU14T0VJMU9EUWlMejQ4WTJseVkyeGxJR040UFNJeU9EWWlJR041UFNJME5UUWlJSEk5SWpFd0lpQm1hV3hzUFNJak1FVkJOVU0wSWk4K1BHTnBjbU5zWlNCamVEMGlNekUySWlCamVUMGlORFUwSWlCeVBTSXhNQ0lnWm1sc2JEMGlJemhDTlVOR05pSXZQanhqYVhKamJHVWdZM2c5SWpNME5pSWdZM2s5SWpRMU5DSWdjajBpTVRBaUlHWnBiR3c5SWlORlJqWkdRVFVpTHo0S1BDOW5QZ284TDNOMlp6ND0iLCAic2l6ZXMiOiAiNTEyeDUxMiIsICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLCAicHVycG9zZSI6ICJhbnkifSwgeyJzcmMiOiAiZGF0YTppbWFnZS9zdmcreG1sO2Jhc2U2NCxQSE4yWnlCNGJXeHVjejBpYUhSMGNEb3ZMM2QzZHk1M015NXZjbWN2TWpBd01DOXpkbWNpSUhacFpYZENiM2c5SWpBZ01DQTFNVElnTlRFeUlpQjNhV1IwYUQwaU5URXlJaUJvWldsbmFIUTlJalV4TWlJK0NqeGtaV1p6UGdvOGJHbHVaV0Z5UjNKaFpHbGxiblFnYVdROUltSm5JaUI0TVQwaU1DSWdlVEU5SWpBaUlIZ3lQU0l4SWlCNU1qMGlNU0krUEhOMGIzQWdiMlptYzJWMFBTSXdJaUJ6ZEc5d0xXTnZiRzl5UFNJak1rSXhSamcySWk4K1BITjBiM0FnYjJabWMyVjBQU0l1TlNJZ2MzUnZjQzFqYjJ4dmNqMGlJelZDTkVKRlFTSXZQanh6ZEc5d0lHOW1abk5sZEQwaU1TSWdjM1J2Y0MxamIyeHZjajBpSXpCRlFUVkROQ0l2UGp3dmJHbHVaV0Z5UjNKaFpHbGxiblErQ2p4eVlXUnBZV3hIY21Ga2FXVnVkQ0JwWkQwaWJ6RWlJR040UFNJdU1UVWlJR041UFNJdU1UZ2lJSEk5SWk0MU5TSStQSE4wYjNBZ2IyWm1jMlYwUFNJd0lpQnpkRzl3TFdOdmJHOXlQU0lqUmpBME1EZEJJaUJ6ZEc5d0xXOXdZV05wZEhrOUlpNDFOU0l2UGp4emRHOXdJRzltWm5ObGREMGlNU0lnYzNSdmNDMWpiMnh2Y2owaUkwWXdOREEzUVNJZ2MzUnZjQzF2Y0dGamFYUjVQU0l3SWk4K1BDOXlZV1JwWVd4SGNtRmthV1Z1ZEQ0S1BISmhaR2xoYkVkeVlXUnBaVzUwSUdsa1BTSnZNaUlnWTNnOUlpNDVNaUlnWTNrOUlpNDVNaUlnY2owaUxqWWlQanh6ZEc5d0lHOW1abk5sZEQwaU1DSWdjM1J2Y0MxamIyeHZjajBpSXpFNFFqVTROQ0lnYzNSdmNDMXZjR0ZqYVhSNVBTSXVOalVpTHo0OGMzUnZjQ0J2Wm1aelpYUTlJakVpSUhOMGIzQXRZMjlzYjNJOUlpTXhPRUkxT0RRaUlITjBiM0F0YjNCaFkybDBlVDBpTUNJdlBqd3ZjbUZrYVdGc1IzSmhaR2xsYm5RK0NqeHNhVzVsWVhKSGNtRmthV1Z1ZENCcFpEMGljR2x1SWlCNE1UMGlNQ0lnZVRFOUlqQWlJSGd5UFNJd0lpQjVNajBpTVNJK1BITjBiM0FnYjJabWMyVjBQU0l3SWlCemRHOXdMV052Ykc5eVBTSWpSa1pHUmtaR0lpOCtQSE4wYjNBZ2IyWm1jMlYwUFNJeElpQnpkRzl3TFdOdmJHOXlQU0lqUlRSRk4wWkdJaTgrUEM5c2FXNWxZWEpIY21Ga2FXVnVkRDRLUEd4cGJtVmhja2R5WVdScFpXNTBJR2xrUFNKa2IyOXlJaUI0TVQwaU1DSWdlVEU5SWpBaUlIZ3lQU0l4SWlCNU1qMGlNU0krUEhOMGIzQWdiMlptYzJWMFBTSXdJaUJ6ZEc5d0xXTnZiRzl5UFNJak5rUTFSRVkwSWk4K1BITjBiM0FnYjJabWMyVjBQU0l4SWlCemRHOXdMV052Ykc5eVBTSWpNRVZCTlVNMElpOCtQQzlzYVc1bFlYSkhjbUZrYVdWdWRENEtQR3hwYm1WaGNrZHlZV1JwWlc1MElHbGtQU0puYkNJZ2VERTlJakFpSUhreFBTSXdJaUI0TWowaU1DSWdlVEk5SWpFaVBqeHpkRzl3SUc5bVpuTmxkRDBpTUNJZ2MzUnZjQzFqYjJ4dmNqMGlJMlptWmlJZ2MzUnZjQzF2Y0dGamFYUjVQU0l1TWpVaUx6NDhjM1J2Y0NCdlptWnpaWFE5SWk0ME5TSWdjM1J2Y0MxamIyeHZjajBpSTJabVppSWdjM1J2Y0MxdmNHRmphWFI1UFNJd0lpOCtQQzlzYVc1bFlYSkhjbUZrYVdWdWRENEtQQzlrWldaelBnbzhjbVZqZENCM2FXUjBhRDBpTlRFeUlpQm9aV2xuYUhROUlqVXhNaUlnY25nOUlqRXhOaUlnWm1sc2JEMGlkWEpzS0NOaVp5a2lMejRLUEhKbFkzUWdkMmxrZEdnOUlqVXhNaUlnYUdWcFoyaDBQU0kxTVRJaUlISjRQU0l4TVRZaUlHWnBiR3c5SW5WeWJDZ2piekVwSWk4K0NqeHlaV04wSUhkcFpIUm9QU0kxTVRJaUlHaGxhV2RvZEQwaU5URXlJaUJ5ZUQwaU1URTJJaUJtYVd4c1BTSjFjbXdvSTI4eUtTSXZQZ284Y21WamRDQjNhV1IwYUQwaU5URXlJaUJvWldsbmFIUTlJalV4TWlJZ2NuZzlJakV4TmlJZ1ptbHNiRDBpZFhKc0tDTm5iQ2tpTHo0S1BHVnNiR2x3YzJVZ1kzZzlJakkxTmlJZ1kzazlJalF4TUNJZ2NuZzlJamMwSWlCeWVUMGlNVFFpSUdacGJHdzlJaU13UWpBNU1qQWlJRzl3WVdOcGRIazlJaTR6TlNJdlBnbzhjR0YwYUNCa1BTSk5NalUySURRd05DQkRNak13SURNMk5DQXhNakFnTWprd0lERXlNQ0F5TURBZ1FURXpOaUF4TXpZZ01DQXhJREVnTXpreUlESXdNQ0JETXpreUlESTVNQ0F5T0RJZ016WTBJREkxTmlBME1EUWdXaUlnWm1sc2JEMGlkWEpzS0NOd2FXNHBJaTgrQ2p4eVpXTjBJSGc5SWpFNE1pSWdlVDBpTVRRd0lpQjNhV1IwYUQwaU1UUTRJaUJvWldsbmFIUTlJakV6TWlJZ2NuZzlJakl3SWlCbWFXeHNQU0oxY213b0kyUnZiM0lwSWk4K0NqeHlaV04wSUhnOUlqRTVOU0lnZVQwaU1UVXpJaUIzYVdSMGFEMGlOVGNpSUdobGFXZG9kRDBpTVRBMklpQnllRDBpTnlJZ1ptbHNiRDBpSTJabVppSXZQZ284Y21WamRDQjRQU0l5TmpBaUlIazlJakUxTXlJZ2QybGtkR2c5SWpVM0lpQm9aV2xuYUhROUlqRXdOaUlnY25nOUlqY2lJR1pwYkd3OUlpTm1abVlpTHo0S1BIQmhkR2dnWkQwaVRUSTFOaUE0T0NCTU1qZ3lJREV4T0NCTU1qTXdJREV4T0NCYUlpQm1hV3hzUFNJalJqVkJOVEkwSWk4K0NqeHlaV04wSUhnOUlqRTBNU0lnZVQwaU5ETTJJaUIzYVdSMGFEMGlNak13SWlCb1pXbG5hSFE5SWpNMklpQnllRDBpTVRnaUlHWnBiR3c5SWlObVptWWlJRzl3WVdOcGRIazlJaTQ1TlNJdlBnbzhaejRLUEdOcGNtTnNaU0JqZUQwaU1UWTJJaUJqZVQwaU5EVTBJaUJ5UFNJeE1DSWdabWxzYkQwaUl6WkVOVVJHTkNJdlBqeGphWEpqYkdVZ1kzZzlJakU1TmlJZ1kzazlJalExTkNJZ2NqMGlNVEFpSUdacGJHdzlJaU5HTURRd04wRWlMejQ4WTJseVkyeGxJR040UFNJeU1qWWlJR041UFNJME5UUWlJSEk5SWpFd0lpQm1hV3hzUFNJalJqVkJOVEkwSWk4K0NqeGphWEpqYkdVZ1kzZzlJakkxTmlJZ1kzazlJalExTkNJZ2NqMGlNVEFpSUdacGJHdzlJaU14T0VJMU9EUWlMejQ4WTJseVkyeGxJR040UFNJeU9EWWlJR041UFNJME5UUWlJSEk5SWpFd0lpQm1hV3hzUFNJak1FVkJOVU0wSWk4K1BHTnBjbU5zWlNCamVEMGlNekUySWlCamVUMGlORFUwSWlCeVBTSXhNQ0lnWm1sc2JEMGlJemhDTlVOR05pSXZQanhqYVhKamJHVWdZM2c5SWpNME5pSWdZM2s5SWpRMU5DSWdjajBpTVRBaUlHWnBiR3c5SWlORlJqWkdRVFVpTHo0S1BDOW5QZ284TDNOMlp6ND0iLCAic2l6ZXMiOiAiNTEyeDUxMiIsICJ0eXBlIjogImltYWdlL3N2Zyt4bWwiLCAicHVycG9zZSI6ICJtYXNrYWJsZSJ9XX0=">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMkIxRjg2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iIzVCNEJFQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBFQTVDNCIvPjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0ibzEiIGN4PSIuMTUiIGN5PSIuMTgiIHI9Ii41NSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjA0MDdBIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0YwNDA3QSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJvMiIgY3g9Ii45MiIgY3k9Ii45MiIgcj0iLjYiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE4QjU4NCIgc3RvcC1vcGFjaXR5PSIuNjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxOEI1ODQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGluIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTRFN0ZGIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJkb29yIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNkQ1REY0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEVBNUM0Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnbCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIuMjUiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCNiZykiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTYiIGZpbGw9InVybCgjbzEpIi8+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI28yKSIvPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCNnbCkiLz4KPGVsbGlwc2UgY3g9IjI1NiIgY3k9IjQxMCIgcng9Ijc0IiByeT0iMTQiIGZpbGw9IiMwQjA5MjAiIG9wYWNpdHk9Ii4zNSIvPgo8cGF0aCBkPSJNMjU2IDQwNCBDMjMwIDM2NCAxMjAgMjkwIDEyMCAyMDAgQTEzNiAxMzYgMCAxIDEgMzkyIDIwMCBDMzkyIDI5MCAyODIgMzY0IDI1NiA0MDQgWiIgZmlsbD0idXJsKCNwaW4pIi8+CjxyZWN0IHg9IjE4MiIgeT0iMTQwIiB3aWR0aD0iMTQ4IiBoZWlnaHQ9IjEzMiIgcng9IjIwIiBmaWxsPSJ1cmwoI2Rvb3IpIi8+CjxyZWN0IHg9IjE5NSIgeT0iMTUzIiB3aWR0aD0iNTciIGhlaWdodD0iMTA2IiByeD0iNyIgZmlsbD0iI2ZmZiIvPgo8cmVjdCB4PSIyNjAiIHk9IjE1MyIgd2lkdGg9IjU3IiBoZWlnaHQ9IjEwNiIgcng9IjciIGZpbGw9IiNmZmYiLz4KPHBhdGggZD0iTTI1NiA4OCBMMjgyIDExOCBMMjMwIDExOCBaIiBmaWxsPSIjRjVBNTI0Ii8+CjxyZWN0IHg9IjE0MSIgeT0iNDM2IiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjM2IiByeD0iMTgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii45NSIvPgo8Zz4KPGNpcmNsZSBjeD0iMTY2IiBjeT0iNDU0IiByPSIxMCIgZmlsbD0iIzZENURGNCIvPjxjaXJjbGUgY3g9IjE5NiIgY3k9IjQ1NCIgcj0iMTAiIGZpbGw9IiNGMDQwN0EiLz48Y2lyY2xlIGN4PSIyMjYiIGN5PSI0NTQiIHI9IjEwIiBmaWxsPSIjRjVBNTI0Ii8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjQ1NCIgcj0iMTAiIGZpbGw9IiMxOEI1ODQiLz48Y2lyY2xlIGN4PSIyODYiIGN5PSI0NTQiIHI9IjEwIiBmaWxsPSIjMEVBNUM0Ii8+PGNpcmNsZSBjeD0iMzE2IiBjeT0iNDU0IiByPSIxMCIgZmlsbD0iIzhCNUNGNiIvPjxjaXJjbGUgY3g9IjM0NiIgY3k9IjQ1NCIgcj0iMTAiIGZpbGw9IiNFRjZGQTUiLz4KPC9nPgo8L3N2Zz4=">
 <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMkIxRjg2Ii8+PHN0b3Agb2Zmc2V0PSIuNSIgc3RvcC1jb2xvcj0iIzVCNEJFQSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzBFQTVDNCIvPjwvbGluZWFyR3JhZGllbnQ+CjxyYWRpYWxHcmFkaWVudCBpZD0ibzEiIGN4PSIuMTUiIGN5PSIuMTgiIHI9Ii41NSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjA0MDdBIiBzdG9wLW9wYWNpdHk9Ii41NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI0YwNDA3QSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJvMiIgY3g9Ii45MiIgY3k9Ii45MiIgcj0iLjYiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzE4QjU4NCIgc3RvcC1vcGFjaXR5PSIuNjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxOEI1ODQiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0icGluIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTRFN0ZGIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJkb29yIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNkQ1REY0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMEVBNUM0Ii8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJnbCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIuMjUiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iI2ZmZiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCNiZykiLz4KPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSIxMTYiIGZpbGw9InVybCgjbzEpIi8+CjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTE2IiBmaWxsPSJ1cmwoI28yKSIvPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExNiIgZmlsbD0idXJsKCNnbCkiLz4KPGVsbGlwc2UgY3g9IjI1NiIgY3k9IjQxMCIgcng9Ijc0IiByeT0iMTQiIGZpbGw9IiMwQjA5MjAiIG9wYWNpdHk9Ii4zNSIvPgo8cGF0aCBkPSJNMjU2IDQwNCBDMjMwIDM2NCAxMjAgMjkwIDEyMCAyMDAgQTEzNiAxMzYgMCAxIDEgMzkyIDIwMCBDMzkyIDI5MCAyODIgMzY0IDI1NiA0MDQgWiIgZmlsbD0idXJsKCNwaW4pIi8+CjxyZWN0IHg9IjE4MiIgeT0iMTQwIiB3aWR0aD0iMTQ4IiBoZWlnaHQ9IjEzMiIgcng9IjIwIiBmaWxsPSJ1cmwoI2Rvb3IpIi8+CjxyZWN0IHg9IjE5NSIgeT0iMTUzIiB3aWR0aD0iNTciIGhlaWdodD0iMTA2IiByeD0iNyIgZmlsbD0iI2ZmZiIvPgo8cmVjdCB4PSIyNjAiIHk9IjE1MyIgd2lkdGg9IjU3IiBoZWlnaHQ9IjEwNiIgcng9IjciIGZpbGw9IiNmZmYiLz4KPHBhdGggZD0iTTI1NiA4OCBMMjgyIDExOCBMMjMwIDExOCBaIiBmaWxsPSIjRjVBNTI0Ii8+CjxyZWN0IHg9IjE0MSIgeT0iNDM2IiB3aWR0aD0iMjMwIiBoZWlnaHQ9IjM2IiByeD0iMTgiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii45NSIvPgo8Zz4KPGNpcmNsZSBjeD0iMTY2IiBjeT0iNDU0IiByPSIxMCIgZmlsbD0iIzZENURGNCIvPjxjaXJjbGUgY3g9IjE5NiIgY3k9IjQ1NCIgcj0iMTAiIGZpbGw9IiNGMDQwN0EiLz48Y2lyY2xlIGN4PSIyMjYiIGN5PSI0NTQiIHI9IjEwIiBmaWxsPSIjRjVBNTI0Ii8+CjxjaXJjbGUgY3g9IjI1NiIgY3k9IjQ1NCIgcj0iMTAiIGZpbGw9IiMxOEI1ODQiLz48Y2lyY2xlIGN4PSIyODYiIGN5PSI0NTQiIHI9IjEwIiBmaWxsPSIjMEVBNUM0Ii8+PGNpcmNsZSBjeD0iMzE2IiBjeT0iNDU0IiByPSIxMCIgZmlsbD0iIzhCNUNGNiIvPjxjaXJjbGUgY3g9IjM0NiIgY3k9IjQ1NCIgcj0iMTAiIGZpbGw9IiNFRjZGQTUiLz4KPC9nPgo8L3N2Zz4=">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SBK Directory">
-<meta name="application-name" content="SBK Directory">
+<meta name="apple-mobile-web-app-title" content="SBK Staff">
+<meta name="application-name" content="SBK Directory Staff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1496,6 +1501,11 @@ mark.hl{background:#FDE047;color:#12131A;border-radius:3px;padding:0 1px}
   .gh-map .t{display:none}
   .gh-map{padding:0 .55rem}
 }
+/* viewer: ป้ายดูอย่างเดียว */
+.vo-badge{display:inline-flex;align-items:center;gap:.4rem;height:40px;padding:0 .85rem;border-radius:12px;font-size:.8rem;font-weight:700;
+  color:#0F766E;background:#CCFBF1;border:1px solid #99F6E4;white-space:nowrap}
+[data-theme="dark"] .vo-badge{color:#5EEAD4;background:rgba(20,184,166,.14);border-color:rgba(94,234,212,.3)}
+@media (max-width:640px){ .vo-badge .txt{display:none} .vo-badge{width:40px;padding:0;justify-content:center} }
 </style>
 </head>
 <body>
@@ -1550,22 +1560,17 @@ mark.hl{background:#FDE047;color:#12131A;border-radius:3px;padding:0 1px}
     <button class="clear" id="clearBtn" onclick="clearSearch()" aria-label="ล้างคำค้น" title="ล้างคำค้น"><i class="fas fa-circle-xmark"></i></button>
   </div>
   <div class="top-actions">
-    <button class="btn-add-header" onclick="openDrawer(-1)"><i class="fas fa-plus"></i><span class="txt">เพิ่มร้าน</span></button>
+    <span class="vo-badge" title="แอปสำหรับเจ้าหน้าที่หน้างาน — ดูข้อมูลได้อย่างเดียว แก้ไข/ลบไม่ได้"><i class="fas fa-eye"></i><span class="txt">ดูอย่างเดียว</span></span>
     <div class="fav-wrap">
       <button class="ic-btn" id="favToggleBtn" onclick="toggleFavView()" aria-label="ดูเฉพาะร้านโปรด"><i class="fas fa-heart"></i></button>
       <span class="fav-badge hide" id="favBadge">0</span>
     </div>
     <button class="ic-btn theme" id="themeBtn" onclick="toggleDark()" aria-label="สลับธีมมืด/สว่าง"><i class="fas fa-moon" id="themeIcon"></i></button>
     <div class="exp-wrap">
-      <button class="ic-btn" onclick="toggleExpMenu(event)" aria-label="นำเข้า/ส่งออกข้อมูล"><i class="fas fa-arrow-up-from-bracket"></i></button>
+      <button class="ic-btn" onclick="toggleExpMenu(event)" aria-label="แชร์/ส่งออก"><i class="fas fa-arrow-up-from-bracket"></i></button>
       <div class="exp-menu" id="expMenu">
-        <button class="exp-item" onclick="openCloud()"><i class="fas fa-cloud"></i> เชื่อม Google Sheets</button>
-        <button class="exp-item" onclick="runAudit()"><i class="fas fa-clipboard-check"></i> ตรวจสอบคุณภาพข้อมูล</button>
         <button class="exp-item" onclick="openShareQR()"><i class="fas fa-qrcode"></i> แชร์รายการนี้ (QR)</button>
         <button class="exp-item" onclick="exportExcel()"><i class="fas fa-file-excel"></i> ส่งออก Excel (ตามที่กรอง)</button>
-        <button class="exp-item" onclick="exportJSON()"><i class="fas fa-file-code"></i> สำรองข้อมูลทั้งหมด (JSON)</button>
-        <button class="exp-item" onclick="triggerImport()"><i class="fas fa-file-import"></i> นำเข้า JSON</button>
-        <button class="exp-item" onclick="resetToDefault()"><i class="fas fa-rotate-left"></i> รีเซ็ตข้อมูลต้นฉบับ</button>
       </div>
     </div>
     <input type="file" id="importFile" accept=".json" class="hide" onchange="importJSON(event)">
@@ -1620,7 +1625,7 @@ mark.hl{background:#FDE047;color:#12131A;border-radius:3px;padding:0 1px}
 </div>
 
 <!-- ══════════ FAB ══════════ -->
-<button class="fab" id="fab" onclick="openDrawer(-1)" aria-label="เพิ่มร้านค้าใหม่"><i class="fas fa-plus"></i></button>
+
 
 <!-- ══════════ DRAWER: ADD / EDIT ══════════ -->
 <div class="drawer-bg" id="drawerBg" onclick="closeDrawer()"></div>
@@ -1966,7 +1971,10 @@ function catIcon(n){ return (CAT_META[n]||{}).i || 'fa-shapes'; }
 /* ── STATE ──
    ข้อมูลเก็บใน localStorage เพื่อให้แก้ไขแล้วอยู่ถาวรในเครื่อง
    ถ้ายังไม่เคยแก้ไข ใช้ DEFAULT_SHOPS (ข้อมูลต้นฉบับ 410 ร้าน) */
-const APP_VERSION = 'v39';
+const APP_VERSION = 'v39-view';
+/* แอปดูอย่างเดียว (จนท.หน้างาน): ทุกฟังก์ชันที่เขียน/แก้/ลบข้อมูลถูกปิดที่ต้นฟังก์ชัน · ข้อมูลอ่านจาก Google Sheets อัตโนมัติ */
+const VIEW_ONLY = true;
+function viewOnlyBlocked(){ toast('แอปนี้ใช้ดูข้อมูลอย่างเดียว — แจ้งผู้ดูแลระบบหากข้อมูลไม่ถูกต้อง', 'info'); return false; }
 const VALID_FLOORS = ['B','1','2','3','4','5','6'];
 const FLOOR_RANK = {B:0,'1':1,'2':2,'3':3,'4':4,'5':5,'6':6};
 
@@ -1990,11 +1998,11 @@ function normalizeShop(x){
 const DEFAULT_DATA_VER = '2026-12-09c';
 let shops = [];
 try{
-  const saved = localStorage.getItem('sbk_dir_v3');
+  const saved = localStorage.getItem('sbk_viewer_v1');
   const raw = saved ? JSON.parse(saved) : null;
   shops = Array.isArray(raw) ? raw.map(normalizeShop).filter(Boolean) : DEFAULT_SHOPS.map(s=>({...s}));
   /* เครื่องที่ยังไม่เคยบันทึกข้อมูล = ใช้ข้อมูลต้นฉบับชุดปัจจุบันอยู่แล้ว → จำเวอร์ชันไว้ ไม่ต้องถาม */
-  if(!Array.isArray(raw)) localStorage.setItem('sbk_dir_ver', DEFAULT_DATA_VER);
+  if(!Array.isArray(raw)) localStorage.setItem('sbk_viewer_ver', DEFAULT_DATA_VER);
 }catch(e){ shops = DEFAULT_SHOPS.map(s=>({...s})); }
 
 let currentFloor = 'ALL';
@@ -2072,7 +2080,7 @@ function persist(){
     mapMarkDirty();
     if(isMapOpen()) setTimeout(()=>{ const sel = MV.sel && shops.includes(MV.sel) ? MV.sel : null; mapShowFloor(MV.floor,true); if(sel) mapSelect(sel,true); else mapHideCard(); },0);
   }
-  try{ localStorage.setItem('sbk_dir_v3', JSON.stringify(shops)); }
+  try{ localStorage.setItem('sbk_viewer_v1', JSON.stringify(shops)); }
   catch(e){ toast('บันทึกลง localStorage ไม่สำเร็จ (พื้นที่เต็ม?)','error'); }
 }
 
@@ -2528,8 +2536,6 @@ function renderGridView(list, box){
         <div class="sc-actions">
           <button class="mapb${shopLoc(s)?'':' nol'}" onclick="openMapFor(${ri})" aria-label="ดูตำแหน่งบนแผนผัง" title="${shopLoc(s)?'ดูตำแหน่งบนแผนผัง':'ยังไม่มีตำแหน่งในแบบแปลน'}"><i class="fas fa-location-dot"></i></button>
           <button class="fav${isFav(s)?' on':''}" onclick="toggleFavByIndex(${ri})" aria-label="ร้านโปรด"><i class="${isFav(s)?'fas':'far'} fa-heart"></i></button>
-          <button onclick="openDrawer(${ri})" aria-label="แก้ไข"><i class="fas fa-pen"></i></button>
-          <button class="del" onclick="deleteShop(${ri})" aria-label="ลบ"><i class="fas fa-trash"></i></button>
         </div>
       </div>
       <div class="sc-name">${hl(s.nameTh)}</div>
@@ -2627,8 +2633,6 @@ function renderTableView(list, box){
         <div class="tbl-actions">
           <button class="mapb${shopLoc(s)?'':' nol'}" onclick="openMapFor(${ri})" aria-label="ดูตำแหน่งบนแผนผัง"><i class="fas fa-location-dot"></i></button>
           <button class="fav${isFav(s)?' on':''}" onclick="toggleFavByIndex(${ri})" aria-label="ร้านโปรด"><i class="${isFav(s)?'fas':'far'} fa-heart"></i></button>
-          <button onclick="openDrawer(${ri})" aria-label="แก้ไข"><i class="fas fa-pen"></i></button>
-          <button class="del" onclick="deleteShop(${ri})" aria-label="ลบ"><i class="fas fa-trash"></i></button>
         </div>
       </td>
     </tr>`;
@@ -2748,7 +2752,7 @@ function applyCatToForm(catValue){
 }
 
 let _pendingMapRef = null;
-function openDrawer(index){
+function openDrawer(index){ if(VIEW_ONLY) return viewOnlyBlocked();
   _pendingMapRef = null;
   const isEdit = index > -1;
   document.getElementById('editIndex').value = index;
@@ -2785,7 +2789,7 @@ function closeDrawer(){
 }
 
 let _saving = false;
-async function saveShop(){
+async function saveShop(){ if(VIEW_ONLY) return viewOnlyBlocked();
   if(_saving) return;
   const room = document.getElementById('f-room').value.trim();
   const nameTh = document.getElementById('f-nameTh').value.trim();
@@ -2867,7 +2871,7 @@ async function saveShop(){
   if(cloudOn()) setTimeout(()=>cloudSync(true), 300);
 }
 
-async function deleteShop(i){
+async function deleteShop(i){ if(VIEW_ONLY) return viewOnlyBlocked();
   const s = shops[i];
   if(!s) return;
   const ok = await askConfirm({title:'ลบร้านค้านี้?', msg: cloudOn()
@@ -2895,7 +2899,7 @@ async function deleteShop(i){
   toast(`ลบ "${s.nameTh}" แล้ว`, 'info');
 }
 
-async function resetToDefault(){
+async function resetToDefault(){ if(VIEW_ONLY) return viewOnlyBlocked();
   closeExpMenu();
   if(cloudOn()){
     const ok2 = await askConfirm({title:'แทนข้อมูลใน Google Sheets ด้วยข้อมูลต้นฉบับ?',
@@ -2909,7 +2913,7 @@ async function resetToDefault(){
     ok:'รีเซ็ต', icon:'fa-rotate-left', danger:true});
   if(!ok) return;
   shops = DEFAULT_SHOPS.map(s=>({...s}));
-  try{ localStorage.removeItem('sbk_dir_v3'); localStorage.setItem('sbk_dir_ver', DEFAULT_DATA_VER); }catch(e){}
+  try{ localStorage.removeItem('sbk_viewer_v1'); localStorage.setItem('sbk_viewer_ver', DEFAULT_DATA_VER); }catch(e){}
   mapMarkDirty();
   if(currentCat!=='ALL' && !shops.some(s=>s.cat===currentCat)) currentCat='ALL';
   buildCategories();
@@ -2923,7 +2927,7 @@ async function resetToDefault(){
    ข้อมูล 422 ร้านดูแลด้วยมือ ย่อมมีโอกาสพลาด ฟังก์ชันนี้ช่วยหาปัญหาให้อัตโนมัติ:
    เลขห้องซ้ำ (อันตรายสุด — แก้ร้านหนึ่งอาจกระทบอีกร้าน), ข้อมูลที่ยังขาด
    คลิกผลลัพธ์เพื่อกระโดดไปแก้ร้านนั้นได้ทันที */
-function runAudit(){
+function runAudit(){ if(VIEW_ONLY) return viewOnlyBlocked();
   closeExpMenu();
 
   const byRoom = {};
@@ -3048,11 +3052,11 @@ function exportExcel(){
   toast(`ส่งออก Excel แล้ว ${d.length} รายการ`);
 }
 
-function triggerImport(){
+function triggerImport(){ if(VIEW_ONLY) return viewOnlyBlocked();
   closeExpMenu();
   setTimeout(()=>{ document.getElementById('importFile').click(); }, 120);
 }
-function importJSON(e){
+function importJSON(e){ if(VIEW_ONLY) return viewOnlyBlocked();
   const f = e.target.files[0];
   if(!f) return;
   const r = new FileReader();
@@ -3542,14 +3546,10 @@ function mapShowCard(s, group){
     </div>
     ${same.length>1?`<div class="mc-same">ร้านในห้องเดียวกัน: ${same.map(j=>`<button class="${j===i?'on':''}" onclick="mapSelect(shops[${j}],false,[${same.join(',')}])">${escapeHtml(shops[j].nameTh)}</button>`).join('')}</div>`:''}
     ${mapPlanBadge(s, L)}
-    ${!L?`<div class="mc-warn"><i class="fas fa-triangle-exclamation"></i> ยังไม่พบเลขห้องนี้ในแบบแปลน — แตะ "เลือกห้องบนแผนผัง" เพื่อผูกตำแหน่งเอง</div>
-      <div class="mc-act"><button class="pri" onclick="mapStartPick(${i})"><i class="fas fa-hand-pointer"></i> เลือกห้องบนแผนผัง</button></div>`:''}
-    ${L && L.by==='manual'?`<div class="mc-act"><button onclick="mapStartPick(${i})"><i class="fas fa-hand-pointer"></i> เปลี่ยนห้อง</button>
-      <button onclick="mapUnlink(${i})"><i class="fas fa-link-slash"></i> ล้างตำแหน่ง</button></div>`:''}
+    ${!L?`<div class="mc-warn"><i class="fas fa-circle-info"></i> ยังไม่มีตำแหน่งร้านนี้บนแผนผัง — ดูเลขห้อง / โซนด้านบน</div>`:''}
     <div class="mc-act">
       ${tel1?`<a class="pri" href="tel:${tel1.href}"><i class="fas fa-phone"></i> โทร</a>`:''}
       <button class="fav${isFav(s)?' on':''}" onclick="toggleFavByIndex(${i}); mapShowCard(shops[${i}])"><i class="${isFav(s)?'fas':'far'} fa-heart"></i> ร้านโปรด</button>
-      <button onclick="openDrawer(${i})"><i class="fas fa-pen"></i> แก้ไข</button>
       <button onclick="mapClearSel()" aria-label="ดูทั้งชั้น"><i class="fas fa-expand"></i> ทั้งชั้น</button>
     </div>`;
   card.classList.add('show');
@@ -3597,7 +3597,7 @@ function mapPlanBadge(s, L){
 /* ══════════ v36: อัปเดตเลขห้องตามแบบแปลนใหม่ ══════════
    ร้านที่แปลนใหม่เขียนชื่อไว้ที่ห้องอื่น (เช่น King Tech: ข้อมูล IT/09 → แปลน IT36) — เปลี่ยนเลขห้องในข้อมูลให้ตรงแปลน
    เชื่อม Sheets อยู่ = เขียนลง Sheets ทีละร้าน (สำเร็จแล้วจึงเปลี่ยนในเครื่อง) · ไม่ได้เชื่อม = บันทึกในเครื่อง */
-async function auditApplyPlanRoom(i, silent){
+async function auditApplyPlanRoom(i, silent){ if(VIEW_ONLY) return viewOnlyBlocked();
   const s = shops[i], L = s && shopLoc(s);
   if(!s || !L || L.by!=='plan' || !L.label) return false;
   if(!silent){
@@ -3612,7 +3612,7 @@ async function auditApplyPlanRoom(i, silent){
   if(!silent){ toast(`เปลี่ยนเลขห้อง ${s.nameTh} เป็น ${to} แล้ว`); runAudit(); }
   return true;
 }
-async function auditApplyPlanRoomAll(){
+async function auditApplyPlanRoomAll(){ if(VIEW_ONLY) return viewOnlyBlocked();
   const list = shops.map((s,i)=>({s,i,L:shopLoc(s)})).filter(x=>x.L && x.L.by==='plan' && x.L.label);
   if(!list.length) return;
   const ok = await askConfirm({title:`อัปเดตเลขห้อง ${list.length} ร้านตามแบบแปลนใหม่?`,
@@ -3646,17 +3646,15 @@ function mapSelectRoom(li){
       <span class="mc-cat"><i class="fas fa-vector-square"></i>ห้องในแบบแปลน</span>
       <button class="mc-x" onclick="mapClearSel()" aria-label="ปิด"><i class="fas fa-xmark"></i></button></div>
     <div class="mc-name">${L[4] ? escapeHtml(L[4]) : 'ยังไม่มีร้านในข้อมูล'}</div>
-    <div class="mc-en">${L[4] ? 'ชื่อที่เขียนในแบบแปลน · ยังไม่มีร้านนี้ในข้อมูล' : 'แบบแปลนไม่ได้ระบุชื่อร้านของห้องนี้'}</div>
-    ${un.length?`<div class="mc-same" style="max-height:92px;overflow:auto">เชื่อมกับร้านที่ยังไม่มีตำแหน่ง (${un.length}): ${un.map(x=>`<button onclick="mapLinkShop(${x.i}, ${li})">${escapeHtml(x.s.room)} · ${escapeHtml(x.s.nameTh)}</button>`).join('')}</div>`:''}
+    <div class="mc-en">${L[4] ? 'ชื่อที่เขียนในแบบแปลน · ยังไม่มีข้อมูลร้านนี้ในระบบ' : 'แบบแปลนไม่ได้ระบุชื่อร้านของห้องนี้'}</div>
     <div class="mc-act">
-      <button class="pri" onclick="mapAddShopInRoom(${li})"><i class="fas fa-plus"></i> เพิ่มร้านในห้องนี้</button>
       <button onclick="mapClearSel()"><i class="fas fa-expand"></i> ทั้งชั้น</button>
     </div>`;
   card.classList.add('show');
   requestAnimationFrame(()=>mapFocus(L[1], L[2], true));
   haptic(8);
 }
-function mapAddShopInRoom(li){
+function mapAddShopInRoom(li){ if(VIEW_ONLY) return viewOnlyBlocked();
   const L = MAP_DATA[MV.floor].labels[li]; if(!L) return;
   openDrawer(-1);
   document.getElementById('f-floor').value = MV.floor;
@@ -3665,7 +3663,7 @@ function mapAddShopInRoom(li){
   _pendingMapRef = {floor:MV.floor, ref:L[0]};
 }
 /* ผูกร้าน (ที่ยังไม่มีตำแหน่ง) เข้ากับป้ายเลขห้องในแปลน */
-async function mapLinkShop(i, li){
+async function mapLinkShop(i, li){ if(VIEW_ONLY) return viewOnlyBlocked();
   const s = shops[i], L = s && MAP_DATA[s.floor].labels[li]; if(!s || !L) return;
   if(!await cloudPatchShop(s, {mapRef:L[0]})) return;
   s.mapRef = L[0];
@@ -3674,7 +3672,7 @@ async function mapLinkShop(i, li){
   toast(`ผูก "${s.nameTh}" กับห้อง ${L[0]} บนแผนผังแล้ว`);
 }
 /* โหมดเลือกห้อง: แตะห้องไหนก็ได้บนแผนผังเพื่อผูกตำแหน่งให้ร้าน */
-function mapStartPick(i){
+function mapStartPick(i){ if(VIEW_ONLY) return viewOnlyBlocked();
   const s = shops[i]; if(!s) return;
   if(!isMapOpen()) openMap({floor:s.floor});
   if(MV.floor!==s.floor) mapShowFloor(s.floor, true);
@@ -3713,7 +3711,7 @@ function mapPickAt(cx, cy, gEl, eEl){
   toast(`กำหนดตำแหน่ง "${s.nameTh}" แล้ว${ref.charAt(0)==='@'?'':' (ห้อง '+ref+')'}`);
   });
 }
-async function mapUnlink(i){
+async function mapUnlink(i){ if(VIEW_ONLY) return viewOnlyBlocked();
   const s = shops[i]; if(!s) return;
   if(!await cloudPatchShop(s, {mapRef:''})) return;
   delete s.mapRef;
@@ -3721,7 +3719,7 @@ async function mapUnlink(i){
   setTimeout(()=>{ mapShowFloor(s.floor, true); mapSelect(s, true); }, 30);
   toast('ล้างตำแหน่งที่กำหนดเองแล้ว (กลับไปใช้เลขห้องจับคู่อัตโนมัติ)', 'info');
 }
-function auditPickOnMap(i){
+function auditPickOnMap(i){ if(VIEW_ONLY) return viewOnlyBlocked();
   try{ closeAudit(); }catch(e){}
   openMap({shop:shops[i]});
   setTimeout(()=>mapStartPick(i), 400);
@@ -3764,16 +3762,12 @@ async function checkDataUpdate(){
   if(_dataChecked) return; _dataChecked = true;
   if(cloudOn()) return;            // v34: ข้อมูลมาจาก Google Sheets — ไม่ต้องเทียบกับชุดที่ฝังในไฟล์
   let ver = null;
-  try{ ver = localStorage.getItem('sbk_dir_ver'); }catch(e){ return; }
+  try{ ver = localStorage.getItem('sbk_viewer_ver'); }catch(e){ return; }
   if(ver === DEFAULT_DATA_VER) return;
-  const markDone = ()=>{ try{ localStorage.setItem('sbk_dir_ver', DEFAULT_DATA_VER); }catch(e){} };
+  const markDone = ()=>{ try{ localStorage.setItem('sbk_viewer_ver', DEFAULT_DATA_VER); }catch(e){} };
   const norm = list => JSON.stringify(list.map(normalizeShop).filter(Boolean));
   if(norm(shops) === norm(DEFAULT_SHOPS)){ markDone(); return; }
-  const ok = await askConfirm({title:'มีข้อมูลร้านค้าชุดใหม่',
-    msg:`ข้อมูลต้นฉบับอัปเดต ${DEFAULT_DATA_VER}: ${DEFAULT_SHOPS.length} ร้าน\nเครื่องนี้ใช้ข้อมูลที่แก้ไว้เอง ${shops.length} ร้าน\n\nใช้ข้อมูลชุดใหม่แทนหรือไม่? (การแก้ไขในเครื่องนี้จะถูกแทนที่)`,
-    ok:'ใช้ชุดใหม่', icon:'fa-cloud-arrow-down'});
   markDone();
-  if(!ok){ toast('เก็บข้อมูลเดิมในเครื่องนี้ไว้ (รีเซ็ตเป็นชุดใหม่ได้ภายหลังที่เมนูส่งออก)', 'info'); return; }
   shops = DEFAULT_SHOPS.map(s=>({...s}));
   persist();
   if(currentCat!=='ALL' && !shops.some(s=>s.cat===currentCat)) currentCat='ALL';
@@ -3804,12 +3798,12 @@ const Cloud = {stamp:'', syncing:false, again:false, last:0, state:'off', msg:''
    · ค่าเก่าในเครื่อง 'off' (เคยกดยกเลิกการเชื่อม) / URL ผิดรูปแบบ → ไม่ใช้ (เดิมทำให้เครื่องนั้นหลุดถาวรจนต้องเข้าเมนูเชื่อมใหม่)
    · หยุดซิงค์ได้เฉพาะรอบการเปิดแอปนี้ (sessionStorage) — เปิดแอปใหม่เชื่อมเองอัตโนมัติ
    · URL ที่ผู้ใช้วางเอง (Deploy ใหม่) ใช้ก่อน แต่ถ้าเชื่อมไม่ได้และ URL ที่ฝังไว้ใช้ได้ → สลับกลับเอง (ดู cloudSync) */
-function cloudStoredUrl(){
+function cloudStoredUrl(){ return '';
   let u = '';
   try{ u = (localStorage.getItem('sbk_api_url') || '').trim(); }catch(e){}
   return API_URL_RE.test(u) ? u : '';
 }
-function cloudPaused(){ try{ return sessionStorage.getItem('sbk_api_pause') === '1'; }catch(e){ return false; } }
+function cloudPaused(){ return false; }   // viewer: เชื่อม Sheets เสมอ
 function cloudUrl(){
   if(cloudPaused()) return '';
   return (cloudStoredUrl() || SHEETS_API_URL_DEFAULT || '').trim();
@@ -3848,7 +3842,7 @@ async function cloudApi(action, params={}, url){
 
 /* ── เขียนลง Sheets: ข้อมูลสั้นส่งด้วย JSONP (อ่านผลได้ทันที) · ยาว (แทนทั้งหมด) ส่ง POST แล้วยืนยันด้วยการอ่านกลับ
    ส่งซ้ำได้ปลอดภัย: server ใช้ id ของร้าน (เพิ่มซ้ำ = ไม่เกิดแถวใหม่, แก้ค่าเดิม = unchanged) ── */
-async function cloudWrite(action, data){
+async function cloudWrite(action, data){ if(VIEW_ONLY) return viewOnlyBlocked();
   if(!cloudOn()) throw new Error('ยังไม่ได้เชื่อม Google Sheets');
   if(navigator.onLine === false) throw new Error('ไม่มีอินเทอร์เน็ต — การแก้ไขข้อมูลกลาง (Google Sheets) ต้องออนไลน์');
   // v35 ไม่ใช้ PIN: Code.gs รุ่นเก่า (v34) ยังบังคับ PIN อยู่ → บอกวิธีแก้ทันที แทนที่จะรอจนหมดเวลา
@@ -3871,7 +3865,7 @@ async function cloudWrite(action, data){
   return null;
 }
 const OLD_BACKEND_MSG = 'Code.gs ในชีตยังเป็นรุ่นเก่า (ใช้ PIN / อ่านแท็บเดียว) — วางโค้ด Code_SBK_Directory_v35.gs แล้ว Deploy → Manage deployments → Edit → New version';
-async function cloudPost(action, params, data){
+async function cloudPost(action, params, data){ if(VIEW_ONLY) return viewOnlyBlocked();
   // POST แบบ no-cors อ่านคำตอบไม่ได้ → ยืนยันผลด้วยการอ่านกลับ
   await fetch(cloudUrl(), {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'},
     body: JSON.stringify({action, ...params, data})});
@@ -3891,7 +3885,7 @@ async function cloudPost(action, params, data){
   return {ok:false, error:'ส่งข้อมูลแล้วแต่ยังยืนยันผลจาก Sheets ไม่ได้ (เซิร์ฟเวอร์ช้า?) — กด "ซิงค์ตอนนี้" เพื่อตรวจอีกครั้ง'};
 }
 /* แก้ช่องเดียวของร้าน (ตำแหน่งบนแผนผัง) — ไม่ได้เชื่อม Sheets = ผ่านทันที (บันทึกในเครื่องตามเดิม) */
-async function cloudPatchShop(s, patch){
+async function cloudPatchShop(s, patch){ if(VIEW_ONLY) return viewOnlyBlocked();
   if(!cloudOn()) return true;
   if(!s.id){ toast(cloudNoIdMsg(),'error'); return false; }
   try{
@@ -3900,7 +3894,7 @@ async function cloudPatchShop(s, patch){
     return !!r;
   }catch(e){ toast(e.message, 'error'); return false; }
 }
-async function cloudReplaceAll(list){
+async function cloudReplaceAll(list){ if(VIEW_ONLY) return viewOnlyBlocked();
   const payload = list.map(normalizeShop).filter(Boolean).map(s=>({...s, id: s.id || newShopId()}));
   toast(`กำลังส่ง ${payload.length} ร้านขึ้น Google Sheets…`, 'info');
   let r = null;
@@ -3915,9 +3909,9 @@ async function cloudReplaceAll(list){
 }
 
 /* ── ซิงค์ (ดึงข้อมูลล่าสุดจาก Sheets) ── */
-function cloudSaveStamp(){ try{ localStorage.setItem('sbk_api_stamp', JSON.stringify({url:cloudUrl(), stamp:Cloud.stamp})); }catch(e){} }
+function cloudSaveStamp(){ try{ localStorage.setItem('sbk_viewer_stamp', JSON.stringify({url:cloudUrl(), stamp:Cloud.stamp})); }catch(e){} }
 function cloudLoadStamp(){
-  try{ const o = JSON.parse(localStorage.getItem('sbk_api_stamp') || 'null'); if(o && o.url===cloudUrl()) Cloud.stamp = o.stamp || ''; }catch(e){}
+  try{ const o = JSON.parse(localStorage.getItem('sbk_viewer_stamp') || 'null'); if(o && o.url===cloudUrl()) Cloud.stamp = o.stamp || ''; }catch(e){}
 }
 function isEditingNow(){
   return _saving || document.getElementById('drawer').classList.contains('show') || !!MV.pick || isConfirmOpen();
@@ -3954,7 +3948,7 @@ async function cloudSync(force=false){
       try{
         const r2 = await jsonp(SHEETS_API_URL_DEFAULT, {action:'ping'}, 20000);
         if(r2 && r2.ok && r2.version === BACKEND_VERSION){
-          try{ localStorage.removeItem('sbk_api_url'); localStorage.removeItem('sbk_api_stamp'); }catch(_){}
+          try{ localStorage.removeItem('sbk_api_url'); localStorage.removeItem('sbk_viewer_stamp'); }catch(_){}
           Cloud.stamp = ''; Cloud.info = r2; Cloud.again = true; setSync('sync');
           return;
         }
@@ -3976,7 +3970,7 @@ function cloudScheduleRetry(){
 }
 /* v38: แตะป้ายสถานะ = ซิงค์ทันที (ตั้งค่าอยู่ในเมนู ⋯ → เชื่อม Google Sheets) */
 function syncChipTap(){
-  if(!cloudOn()){ openCloud(); return; }
+  if(!cloudOn()){ toast('ยังไม่ได้เชื่อม Google Sheets — แสดงข้อมูลชุดล่าสุดในแอป', 'info'); return; }
   if(Cloud.state === 'err') toast('กำลังลองเชื่อม Google Sheets ใหม่…', 'info');
   cloudSyncNow();
 }
@@ -4000,7 +3994,7 @@ function cloudFlushPending(){
   if(!Cloud.pending) return;
   setTimeout(()=>{ if(Cloud.pending && !isEditingNow()) applyCloudShops(Cloud.pending); }, 0);
 }
-async function offerSeed(){
+async function offerSeed(){ if(VIEW_ONLY) return viewOnlyBlocked();
   if(Cloud.seedAsked) return;
   Cloud.seedAsked = true;
   const ok = await askConfirm({title:'Google Sheets ยังไม่มีข้อมูลร้านค้า',
@@ -4026,7 +4020,7 @@ function setSync(state, msg){
 }
 
 /* ── หน้าตั้งค่า ── */
-function openCloud(){
+function openCloud(){ if(VIEW_ONLY) return viewOnlyBlocked();
   closeExpMenu();
   document.getElementById('clUrl').value = cloudUrl();
   renderCloudStatus();
@@ -4058,7 +4052,7 @@ function renderCloudStatus(){
   if(Cloud.skipped) lines.push(`<span class="warn">ข้าม ${Cloud.skipped} แถวในชีตที่ข้อมูลไม่ครบ (ต้องมีเลขห้อง ชื่อร้านไทย และชั้น B/1–6)</span>`);
   box.innerHTML = lines.join('<br>');
 }
-async function cloudTestAndSave(){
+async function cloudTestAndSave(){ if(VIEW_ONLY) return viewOnlyBlocked();
   const url = document.getElementById('clUrl').value.trim();
   if(!API_URL_RE.test(url)){ toast('URL ไม่ถูกต้อง — ต้องเป็น https://script.google.com/macros/s/…/exec','error'); return; }
   const btn = document.getElementById('clTestBtn'), bh = btn.innerHTML;
@@ -4081,17 +4075,17 @@ async function cloudTestAndSave(){
   }
 }
 function cloudSyncNow(){ Cloud.stamp = ''; cloudSync(true); }
-async function cloudUploadLocal(){
+async function cloudUploadLocal(){ if(VIEW_ONLY) return viewOnlyBlocked();
   const ok = await askConfirm({title:'ส่งข้อมูลในเครื่องขึ้น Sheets?',
     msg:`แทนข้อมูลทั้งหมดใน Google Sheets ด้วย ${shops.length} ร้านในเครื่องนี้\nข้อมูลเดิมทุกแท็บถูกสำรองเป็นแท็บใหม่ แล้วแยกลงแท็บตามชั้น`,
     ok:'ส่งขึ้น Sheets', icon:'fa-cloud-arrow-up', danger:true});
   if(ok) cloudReplaceAll(shops);
 }
-async function cloudDisconnect(){
+async function cloudDisconnect(){ if(VIEW_ONLY) return viewOnlyBlocked();
   const ok = await askConfirm({title:'หยุดซิงค์ Google Sheets ชั่วคราว?',
     msg:'เครื่องนี้จะใช้ข้อมูลที่เก็บในเครื่อง (ชุดล่าสุดที่ซิงค์ไว้) จนกว่าจะเปิดแอปใหม่\nเปิดแอปครั้งถัดไปจะเชื่อม Sheets ให้เองอัตโนมัติ · ข้อมูลใน Sheets ไม่ถูกลบ', ok:'หยุดชั่วคราว', icon:'fa-link-slash', danger:true});
   if(!ok) return;
-  try{ sessionStorage.setItem('sbk_api_pause', '1'); localStorage.removeItem('sbk_api_stamp'); if(localStorage.getItem('sbk_api_url') === 'off') localStorage.removeItem('sbk_api_url'); }catch(e){}
+  try{ sessionStorage.setItem('sbk_api_pause', '1'); localStorage.removeItem('sbk_viewer_stamp'); if(localStorage.getItem('sbk_api_url') === 'off') localStorage.removeItem('sbk_api_url'); }catch(e){}
   Cloud.seq++; Cloud.stamp = ''; stopCloudTimers(); clearTimeout(Cloud.retry);
   setSync('off'); document.getElementById('clUrl').value = ''; renderCloudStatus();
   toast('หยุดซิงค์ชั่วคราวแล้ว — เปิดแอปใหม่จะเชื่อมให้เอง', 'info');
